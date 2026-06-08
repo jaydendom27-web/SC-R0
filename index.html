@@ -1,616 +1,2403 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Construction AI Collaboration OS - Graduate Level</title><style>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="description" content="매일 15분, 외신 기사와 비즈니스 대화로 글로벌 감각을 훈련하는 AI 영어 튜터"/>
+<title>Global Executive English Tutor</title>
+<style>
+/* ===== Design tokens ===== */
 :root{
-  --navy:#0f2742;--navy-soft:#1f3a5a;
-  --gray900:#111827;--gray700:#374151;--gray500:#6b7280;--gray300:#d1d5db;--gray200:#e5e7eb;--gray100:#f3f4f6;--gray50:#f9fafb;
-  --blue:#2563eb;--blue-bg:#eff6ff;--blue-border:#bfdbfe;
-  --green:#059669;--green-bg:#ecfdf5;--green-border:#a7f3d0;
-  --amber:#d97706;--amber-bg:#fffbeb;--amber-border:#fde68a;
-  --red:#dc2626;--red-bg:#fef2f2;--red-border:#fecaca;
-  --shadow-sm:0 1px 2px rgba(15,39,66,.06);
-  --shadow-md:0 4px 12px rgba(15,39,66,.08);
-  --shadow-lg:0 12px 32px rgba(15,39,66,.16);
+  --navy:#0f2740; --navy-2:#15324f; --navy-soft:#1f3a5a;
+  --ink:#0f172a; --t1:#1f2937; --t2:#475569; --t3:#7c8aa0;
+  --line:#e6eaf0; --line-2:#eef1f6; --bg:#f4f6fa; --card:#ffffff;
+  --accent:#3a5bd9; --accent-2:#5b4bd6; --accent-bg:#eef2ff; --accent-line:#cdd7fb;
+  --good:#0f9d76; --good-bg:#e9f8f2; --warn:#b7791f; --warn-bg:#fdf6e7;
+  --shadow-sm:0 1px 2px rgba(15,39,64,.06);
+  --shadow:0 6px 22px rgba(15,39,64,.08);
+  --shadow-lg:0 18px 50px rgba(15,39,64,.18);
+  --radius:16px; --radius-sm:10px;
+  --fs:16px;
+}
+:root[data-theme="dark"]{
+  --navy:#0b1626; --navy-2:#0e1d31; --navy-soft:#16263d;
+  --ink:#e8edf5; --t1:#e2e8f2; --t2:#a9b6cb; --t3:#7d8aa1;
+  --line:#22304a; --line-2:#1b2740; --bg:#0a121f; --card:#0f1d31;
+  --accent:#6f8bff; --accent-2:#a78bfa; --accent-bg:#16233c; --accent-line:#2a3c5e;
+  --good:#34d39e; --good-bg:#10271f; --warn:#e0b057; --warn-bg:#2a2310;
+  --shadow:0 6px 22px rgba(0,0,0,.4); --shadow-lg:0 18px 50px rgba(0,0,0,.55);
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
-body{background:#e5e7eb;font-family:"Noto Sans KR","Pretendard",Arial,sans-serif;color:var(--gray700);-webkit-font-smoothing:antialiased}
-
-/* deck container */
-.deck{height:calc(100vh - 96px);overflow:hidden;position:relative;background:#e5e7eb;}
-.slide{
-  width:1280px;height:720px;background:#fff;
-  border-top:8px solid var(--navy);
-  padding:44px 56px 64px;position:absolute;left:50%;top:50%;
-  transform:translate(-50%,-50%) scale(var(--deck-scale,1));transform-origin:center center;
-  overflow:hidden;box-shadow:var(--shadow-lg);display:none;border-radius:4px;
+body{
+  background:var(--bg); color:var(--t1);
+  font-family:"Noto Sans KR","Inter","Pretendard",Arial,sans-serif;
+  font-size:var(--fs); line-height:1.6; -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
 }
-.slide.active{display:block}
+button{font-family:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.hidden{display:none !important}
+.muted{color:var(--t2)}
 
-/* meta header */
-.meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:13px;font-weight:800;letter-spacing:.02em}
-.meta .tag-section{display:inline-flex;align-items:center;gap:8px;color:var(--blue);background:var(--blue-bg);border:1px solid var(--blue-border);padding:6px 12px;border-radius:999px}
-.meta .tag-section::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--blue)}
-.meta .page-no{color:var(--gray500);background:var(--gray100);border:1px solid var(--gray200);padding:6px 12px;border-radius:999px;font-variant-numeric:tabular-nums}
-
-/* headings */
-h1,h2,h3{margin:0;color:var(--navy)}
-h2{font-size:32px;letter-spacing:-.04em;line-height:1.2;font-weight:900;margin-bottom:12px}
-h3{font-size:18px;font-weight:900}
-
-/* one-line lead message */
-.message{
-  font-size:18px;line-height:1.5;font-weight:700;color:var(--navy-soft);
-  background:var(--blue-bg);border:1px solid var(--blue-border);border-left:5px solid var(--blue);
-  padding:14px 18px;border-radius:12px;margin:0 0 22px;
+/* ===== Top bar ===== */
+.topbar{
+  position:sticky;top:0;z-index:40;background:var(--navy);color:#fff;
+  display:flex;align-items:center;gap:14px;padding:12px 22px;box-shadow:var(--shadow);
 }
-
-/* footnote */
-.note{
-  position:absolute;left:56px;right:56px;bottom:24px;
-  background:var(--gray50);border:1px solid var(--gray200);border-radius:8px;
-  padding:8px 14px;font-size:12px;color:var(--gray500);line-height:1.45;
+.brand{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.brand b{font-size:18px;letter-spacing:.2px;white-space:nowrap}
+.brand span{font-size:12px;color:#aebfd6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .spacer{flex:1}
+.topbar .date{font-size:13px;color:#cdd9ec;white-space:nowrap}
+.tprog{display:flex;align-items:center;gap:8px;min-width:130px}
+.tprog .bar{flex:1;height:7px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden}
+.tprog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+.tprog b{font-size:12px;color:#fff;min-width:34px;text-align:right}
+.iconbtn{
+  background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.16);
+  width:38px;height:38px;border-radius:10px;cursor:pointer;font-size:16px;display:grid;place-items:center;transition:background .15s;
 }
-.note::before{content:"각주 · ";font-weight:900;color:var(--navy)}
-.note b{color:var(--navy)}
+.iconbtn:hover{background:rgba(255,255,255,.2)}
 
-/* cover */
-.cover{display:grid;grid-template-columns:1.35fr .95fr;gap:48px;height:100%;align-items:center;padding-bottom:32px}
-.cover .label{font-size:14px;font-weight:900;color:var(--blue);letter-spacing:.04em;text-transform:uppercase;margin-bottom:18px;background:var(--blue-bg);border:1px solid var(--blue-border);display:inline-block;padding:6px 12px;border-radius:999px}
-.cover h1{font-size:56px;line-height:1.04;letter-spacing:-.04em;color:var(--navy);font-weight:900}
-.cover .sub-kr{font-size:22px;font-weight:800;color:var(--navy);margin-top:14px}
-.cover .desc{font-size:17px;line-height:1.55;margin:18px 0 32px;color:var(--gray700)}
-.cover .pill{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--navy);padding:11px 18px;font-weight:800;font-size:15px;color:var(--navy);border-radius:999px}
-.cover .pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--navy)}
+/* ===== Layout ===== */
+.app{display:grid;grid-template-columns:288px 1fr 360px;gap:18px;max-width:1480px;margin:18px auto;padding:0 18px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.left{position:sticky;top:78px}
+.right{position:sticky;top:78px;display:flex;flex-direction:column;max-height:calc(100vh - 96px)}
 
-/* flow steps (cover right column) */
-.flow{padding:6px 4px}
-.flow h3{text-align:center;font-size:18px;color:var(--navy);margin-bottom:14px;font-weight:900}
-.flow-step{display:flex;align-items:center;gap:12px;border:1px solid var(--gray200);background:#fff;border-radius:12px;padding:11px 14px;margin:0;box-shadow:var(--shadow-sm)}
-.flow-step .n{flex:0 0 28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:50%;font-weight:900;font-size:14px;color:#fff;background:var(--navy)}
-.flow-step .body b{display:block;font-size:15px;color:var(--navy);line-height:1.2;margin-bottom:2px;font-weight:900}
-.flow-step .body span{font-size:13px;line-height:1.35;color:var(--gray700)}
-.flow-step.blue{background:var(--blue-bg);border-color:var(--blue-border)} .flow-step.blue .n{background:var(--blue)}
-.flow-step.green{background:var(--green-bg);border-color:var(--green-border)} .flow-step.green .n{background:var(--green)}
-.flow-step.amber{background:var(--amber-bg);border-color:var(--amber-border)} .flow-step.amber .n{background:var(--amber)}
-.flow-step.gray{background:var(--gray50);border-color:var(--gray200)} .flow-step.gray .n{background:var(--gray500)}
-.arrow{text-align:center;font-weight:900;color:var(--gray300);line-height:.7;font-size:18px;margin:4px 0}
+/* ===== Left panel ===== */
+.left .head{padding:16px 18px;border-bottom:1px solid var(--line-2)}
+.kicker{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--accent);text-transform:uppercase}
+.left h2{margin:6px 0 2px;font-size:16px;color:var(--ink)}
+.summary{padding:14px 18px;display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--line-2)}
+.srow{display:flex;justify-content:space-between;gap:10px;font-size:13px}
+.srow .k{color:var(--t2)}
+.srow .v{color:var(--t1);font-weight:600;text-align:right}
+.steps{padding:10px;display:flex;flex-direction:column;gap:4px}
+.step{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:10px;cursor:pointer;border:1px solid transparent;background:transparent;width:100%;text-align:left;color:var(--t1);font-size:14px;transition:background .15s}
+.step:hover{background:var(--bg)}
+.step.active{background:var(--accent-bg);border-color:var(--accent-line);color:var(--ink);font-weight:700}
+.step .n{width:24px;height:24px;border-radius:7px;background:var(--bg);display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--t2);flex:none}
+.step.active .n{background:var(--accent);color:#fff}
+.step.done .n{background:var(--good);color:#fff}
+.step .lbl{flex:1;min-width:0}
+.step .chk{font-size:12px;color:var(--good)}
 
-/* principle - bottom takeaway band */
-.principle{
-  background:linear-gradient(135deg,var(--navy) 0%, #1a3a5f 100%);
-  color:#fff;font-weight:900;font-size:17px;line-height:1.4;
-  padding:14px 20px;border-radius:14px;margin-top:12px;
-  text-align:center;letter-spacing:-.01em;box-shadow:var(--shadow-md);
-  display:flex;align-items:center;justify-content:center;gap:10px;
+/* ===== Center ===== */
+.center{display:flex;flex-direction:column;gap:18px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden}
+.card .ch{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line-2)}
+.card .ch .ico{width:34px;height:34px;border-radius:9px;background:var(--accent-bg);color:var(--accent);display:grid;place-items:center;font-size:16px;flex:none}
+.card .ch h3{margin:0;font-size:17px;color:var(--ink)}
+.card .ch .sub{font-size:12px;color:var(--t2);margin-top:1px}
+.card .cb{padding:18px 20px}
+.sec{scroll-margin-top:84px}
+
+.briefing{background:linear-gradient(135deg,var(--navy),var(--navy-2));color:#fff;border:none}
+.briefing .ch{border-color:rgba(255,255,255,.12)}
+.briefing .ch h3{color:#fff}
+.briefing .ch .ico{background:rgba(255,255,255,.14);color:#fff}
+.briefing .cb{color:#dce5f2}
+.briefing .topicbig{font-size:22px;font-weight:800;color:#fff;margin:2px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{font-size:12px;padding:5px 11px;border-radius:99px;background:rgba(255,255,255,.12);color:#e7eefb;border:1px solid rgba(255,255,255,.16)}
+
+.metar{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--t2);margin-bottom:12px}
+.metar a{color:var(--accent);text-decoration:none}
+.metar a:hover{text-decoration:underline}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--accent-bg);color:var(--accent)}
+
+.blocktitle{font-size:13px;font-weight:800;color:var(--t2);letter-spacing:.02em;margin:18px 0 8px;display:flex;align-items:center;gap:8px;text-transform:uppercase}
+.blocktitle:first-child{margin-top:0}
+ul.clean{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+ul.clean li{padding-left:2px}
+.kobox{background:var(--bg);border:1px solid var(--line-2);border-radius:var(--radius-sm);padding:12px 14px;color:var(--t1)}
+
+.sent{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--card)}
+.sent .en{font-size:15.5px;color:var(--ink);font-weight:600;line-height:1.55}
+.sent .ko{font-size:13.5px;color:var(--t2);margin-top:5px}
+.sent .note{font-size:12.5px;color:var(--accent);margin-top:6px;background:var(--accent-bg);padding:6px 10px;border-radius:8px}
+.sent .row{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+
+.minibtn{font-size:12.5px;padding:6px 11px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--t1);cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:.15s}
+.minibtn:hover{background:var(--bg);border-color:var(--accent-line)}
+.minibtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vcard{border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:var(--card)}
+.vcard .w{font-weight:800;color:var(--ink);font-size:14.5px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.vcard .m{font-size:13px;color:var(--t2);margin-top:2px}
+.vcard .ex{font-size:12.5px;color:var(--t3);margin-top:6px;font-style:italic}
+.star{cursor:pointer;color:var(--t3);font-size:15px;background:none;border:none;padding:2px;flex:none}
+.star.on{color:#e2a93b}
+
+.insight{display:flex;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line-2)}
+.insight:last-child{border-bottom:none}
+.insight .num{width:24px;height:24px;border-radius:7px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}
+
+.exprow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--card)}
+.exprow .t{min-width:0}
+.exprow .t b{color:var(--ink)}
+.exprow .t small{display:block;color:var(--t2);font-size:12.5px}
+.exprow .a{display:flex;gap:6px;flex:none}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line-2);border-radius:12px;padding:10px 12px;margin-bottom:14px}
+.toolbar .grp{display:flex;gap:6px;align-items:center}
+.toolbar select{font-family:inherit;font-size:13px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--t1);max-width:170px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:none;background:var(--card);color:var(--t2);padding:6px 11px;font-size:12.5px;cursor:pointer}
+.seg button.on{background:var(--accent);color:#fff}
+
+.line{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line-2)}
+.line:last-child{border-bottom:none}
+.av{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:800;color:#fff;font-size:13px;flex:none}
+.line .body{flex:1;min-width:0}
+.line .sp{font-size:12px;font-weight:800;color:var(--accent);margin-bottom:2px}
+.line .en{color:var(--ink);font-weight:500}
+.line .ko{color:var(--t2);font-size:13.5px;margin-top:3px}
+.line .mini{margin-top:6px}
+
+.fields{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px}
+.field{flex:1;min-width:150px}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--t2);margin-bottom:5px}
+.field select{width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--t1);font-family:inherit;font-size:14px}
+.prompt{background:var(--accent-bg);border:1px solid var(--accent-line);border-radius:12px;padding:14px;margin-bottom:12px}
+.prompt .en{font-size:16px;font-weight:700;color:var(--ink)}
+.prompt .ko{font-size:13.5px;color:var(--t2);margin-top:4px}
+.speakarea{display:flex;gap:8px;margin-bottom:10px}
+.speakarea textarea{flex:1;min-height:64px;padding:11px;border-radius:10px;border:1px solid var(--line);font-family:inherit;font-size:14.5px;background:var(--card);color:var(--t1);resize:vertical}
+.fb{background:var(--good-bg);border:1px solid var(--good);border-radius:10px;padding:12px;font-size:13.5px;color:var(--t1)}
+.fb b{color:var(--good)}
+
+.btn{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:.15s}
+.btn:hover{filter:brightness(1.06)}
+.btn.ghost{background:var(--card);color:var(--accent)}
+.btn.dark{background:var(--navy);border-color:var(--navy)}
+.btn.block{width:100%;justify-content:center}
+
+.flash{perspective:1200px;height:190px;margin-bottom:12px}
+.flash .inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d;cursor:pointer}
+.flash.flip .inner{transform:rotateY(180deg)}
+.flash .face{position:absolute;inset:0;backface-visibility:hidden;border:1px solid var(--line);border-radius:14px;display:grid;place-items:center;text-align:center;padding:20px;background:var(--card)}
+.flash .back{transform:rotateY(180deg);background:var(--accent-bg);border-color:var(--accent-line)}
+.flash .face .big{font-size:22px;font-weight:800;color:var(--ink)}
+.flash .face .small{font-size:14px;color:var(--t2);margin-top:8px}
+
+.q{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.q .qq{font-weight:700;color:var(--ink);margin-bottom:9px}
+.opt{display:block;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--t1);cursor:pointer;margin-bottom:7px;font-size:14px;transition:.12s}
+.opt:hover{border-color:var(--accent-line);background:var(--bg)}
+.opt.correct{background:var(--good-bg);border-color:var(--good);color:var(--ink);font-weight:600}
+.opt.wrong{background:#fdecec;border-color:#e26b6b}
+:root[data-theme="dark"] .opt.wrong{background:#3a1c1c;border-color:#a55}
+.qexp{font-size:13px;color:var(--t2);margin-top:6px;padding:8px 10px;background:var(--bg);border-radius:8px}
+
+.donebar{display:flex;gap:10px;flex-wrap:wrap}
+.savedlist{display:flex;flex-direction:column;gap:7px}
+
+.tutor .th{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line-2)}
+.tutor .th .dot{width:9px;height:9px;border-radius:50%;background:var(--good);box-shadow:0 0 0 4px var(--good-bg)}
+.tutor .th b{font-size:15px;color:var(--ink)}
+.tutor .th small{font-size:11.5px;color:var(--t2)}
+.tutor .modepill{margin-left:auto;font-size:11px;font-weight:700;padding:4px 9px;border-radius:99px;background:var(--bg);color:var(--t2);border:1px solid var(--line)}
+.tutor .modepill.api{background:var(--good-bg);color:var(--good);border-color:var(--good)}
+.quickq{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line-2)}
+.quickq button{font-size:12px;padding:6px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--t1);cursor:pointer;transition:.12s}
+.quickq button:hover{background:var(--accent-bg);border-color:var(--accent-line);color:var(--accent)}
+.chat{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:220px}
+.msg{max-width:88%;padding:10px 13px;border-radius:13px;font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.msg.bot{background:var(--bg);color:var(--t1);border:1px solid var(--line-2);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.user{background:var(--accent);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.msg .copy{display:block;margin-top:6px;font-size:11px;color:var(--accent);background:none;border:none;cursor:pointer;padding:0}
+.tutorfoot{padding:10px 14px;border-top:1px solid var(--line-2)}
+.tutorctrl{display:flex;gap:6px;margin-bottom:8px}
+.tutorctrl .iconbtn{background:var(--bg);color:var(--t2);border-color:var(--line);width:34px;height:34px;font-size:13px}
+.tutorctrl .iconbtn:hover{background:var(--accent-bg);color:var(--accent)}
+.inputrow{display:flex;gap:8px}
+.inputrow textarea{flex:1;min-height:42px;max-height:120px;padding:10px;border-radius:10px;border:1px solid var(--line);font-family:inherit;font-size:14px;resize:none;background:var(--card);color:var(--t1)}
+.inputrow .send{width:44px;border-radius:10px;border:none;background:var(--accent);color:#fff;font-size:18px;cursor:pointer}
+
+.overlay{position:fixed;inset:0;background:rgba(8,18,33,.55);z-index:60;display:none;align-items:center;justify-content:center;padding:18px}
+.overlay.show{display:flex}
+.modal{background:var(--card);border-radius:18px;width:100%;max-width:560px;max-height:88vh;overflow-y:auto;box-shadow:var(--shadow-lg);border:1px solid var(--line)}
+.modal .mh{display:flex;align-items:center;gap:10px;padding:18px 20px;border-bottom:1px solid var(--line-2);position:sticky;top:0;background:var(--card)}
+.modal .mh h3{margin:0;font-size:17px;color:var(--ink);flex:1}
+.modal .mb{padding:18px 20px;display:flex;flex-direction:column;gap:16px}
+.fgroup label{display:block;font-size:13px;font-weight:700;color:var(--t1);margin-bottom:6px}
+.fgroup .hint{font-size:12px;color:var(--t2);margin-bottom:6px}
+.fgroup input,.fgroup select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);font-family:inherit;font-size:14px;background:var(--card);color:var(--t1)}
+.divider{height:1px;background:var(--line-2);margin:2px 0}
+.switchrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.switch{position:relative;width:46px;height:26px;flex:none}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:var(--line);border-radius:99px;cursor:pointer;transition:.2s}
+.slider:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.switch input:checked+.slider{background:var(--accent)}
+.switch input:checked+.slider:before{transform:translateX(20px)}
+.note{font-size:12px;color:var(--t2);background:var(--warn-bg);border:1px solid var(--warn);border-radius:10px;padding:10px 12px}
+
+.mobnav{display:none}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 18px;border-radius:99px;font-size:13.5px;z-index:80;box-shadow:var(--shadow-lg);opacity:0;transition:.3s;pointer-events:none}
+.toast.show{opacity:1}
+
+@media(max-width:1180px){
+  .app{grid-template-columns:248px 1fr}
+  .right{position:fixed;right:0;top:0;bottom:0;width:380px;max-width:90vw;max-height:none;z-index:55;border-radius:0;transform:translateX(100%);transition:transform .3s}
+  .right.open{transform:translateX(0);box-shadow:var(--shadow-lg)}
+  .tutorToggleDesktop{display:inline-flex !important}
 }
-.principle::before{content:"핵심";flex:0 0 auto;background:#fff;color:var(--navy);font-size:12px;padding:4px 9px;border-radius:6px;font-weight:900;letter-spacing:.05em}
-
-/* grids */
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-
-/* cards */
-.card{border:1px solid var(--gray200);background:#fff;padding:14px 16px;margin-bottom:11px;border-radius:12px;box-shadow:var(--shadow-sm)}
-.card h3{font-size:16px;margin-bottom:6px;line-height:1.25;display:flex;align-items:center;gap:8px}
-.card p{font-size:14px;line-height:1.5;margin:0;color:var(--gray700)}
-.card.blue{background:var(--blue-bg);border-color:var(--blue-border)} .card.blue h3{color:var(--blue)}
-.card.green{background:var(--green-bg);border-color:var(--green-border)} .card.green h3{color:var(--green)}
-.card.amber{background:var(--amber-bg);border-color:var(--amber-border)} .card.amber h3{color:var(--amber)}
-.card.red{background:var(--red-bg);border-color:var(--red-border)} .card.red h3{color:var(--red)}
-.card.navy{background:var(--navy);border-color:var(--navy);color:#fff} .card.navy h3{color:#fff}
-.card .badge{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;font-size:12px;font-weight:900;color:#fff;background:var(--navy)}
-.card.blue .badge{background:var(--blue)} .card.green .badge{background:var(--green)} .card.amber .badge{background:var(--amber)} .card.red .badge{background:var(--red)}
-
-/* bullets */
-.bullets{font-size:15px;line-height:1.55;color:var(--gray700)}
-.bullets div{margin-bottom:10px;padding-left:20px;position:relative}
-.bullets div::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--navy);position:absolute;left:0;top:.62em}
-
-/* map row (left label -> right description) */
-.map-row{display:grid;grid-template-columns:200px 28px 1fr;gap:10px;align-items:stretch;margin-bottom:10px}
-.map-row .label-cell{
-  display:flex;align-items:center;justify-content:center;
-  background:var(--blue);color:#fff;border-radius:10px;
-  padding:10px 14px;font-size:14px;font-weight:900;text-align:center;line-height:1.2;
-  box-shadow:var(--shadow-sm);
+@media(min-width:1181px){ .tutorToggleDesktop{display:none} }
+@media(max-width:760px){
+  .app{display:block;padding:0 12px;margin:12px auto 96px}
+  .left{position:static;margin-bottom:14px}
+  .left .steps{display:none}
+  .left.expand .steps{display:flex}
+  .center{gap:14px}
+  .right{width:100%;max-width:100%}
+  .topbar{padding:10px 14px;gap:10px}
+  .brand b{font-size:16px}
+  .tprog{min-width:96px}
+  .vgrid{grid-template-columns:1fr}
+  .desktoponly{display:none !important}
+  .mobnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(15,39,64,.1)}
+  .mobnav button{flex:1;background:none;border:none;color:var(--t2);font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;border-radius:10px;cursor:pointer}
+  .mobnav button .mi{font-size:19px}
+  .mobnav button.on{color:var(--accent);background:var(--accent-bg)}
+  .right{position:fixed;inset:auto 0 0 0;top:auto;height:84vh;border-radius:18px 18px 0 0;transform:translateY(100%)}
+  .right.open{transform:translateY(0)}
+  .sheetClose{display:inline-flex !important}
 }
-.map-row .arrow-cell{display:flex;align-items:center;justify-content:center;color:var(--gray300);font-weight:900;font-size:20px}
-.map-row .desc-cell{
-  background:#fff;border:1px solid var(--gray200);border-radius:10px;
-  padding:11px 14px;font-size:14.5px;font-weight:600;color:var(--gray700);line-height:1.4;display:flex;align-items:center;
-}
-
-/* 4 axis tiles */
-.axis-tile{position:relative;border:1px solid var(--gray200);border-radius:14px;padding:16px 14px;background:#fff;min-height:175px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow-sm)}
-.axis-tile .axis-num{position:absolute;top:-12px;left:14px;background:var(--navy);color:#fff;font-size:12px;font-weight:900;padding:4px 10px;border-radius:999px;letter-spacing:.06em}
-.axis-tile h3{font-size:18px;color:var(--navy);margin:6px 0 4px}
-.axis-tile .axis-desc{font-size:13.5px;line-height:1.4;color:var(--gray700);flex:1}
-.axis-tile .axis-role{margin-top:auto;background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-border);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:900;text-align:center}
-.axis-tile.t1{border-top:4px solid var(--blue)}
-.axis-tile.t2{border-top:4px solid var(--green)}
-.axis-tile.t3{border-top:4px solid var(--amber)}
-.axis-tile.t4{border-top:4px solid var(--red)}
-.axis-tile.t1 .axis-num{background:var(--blue)}
-.axis-tile.t2 .axis-num{background:var(--green)}
-.axis-tile.t3 .axis-num{background:var(--amber)}
-.axis-tile.t4 .axis-num{background:var(--red)}
-.axis-tile.t2 .axis-role{background:var(--green-bg);color:var(--green);border-color:var(--green-border)}
-.axis-tile.t3 .axis-role{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-border)}
-.axis-tile.t4 .axis-role{background:var(--red-bg);color:var(--red);border-color:var(--red-border)}
-
-/* risk level rows (slide 10) */
-.level{display:grid;grid-template-columns:56px 200px 1fr;gap:10px;align-items:center;margin-bottom:9px}
-.level .lvl-no{background:var(--navy);color:#fff;font-weight:900;font-size:15px;border-radius:8px;padding:10px 0;text-align:center}
-.level .lvl-type{background:#fff;border:1px solid var(--gray200);padding:10px 14px;font-weight:800;font-size:14px;color:var(--navy);border-radius:8px}
-.level .lvl-action{background:var(--gray50);border:1px solid var(--gray200);padding:10px 14px;font-size:14px;color:var(--gray700);border-radius:8px;line-height:1.4}
-.level.l1 .lvl-no{background:var(--green)} .level.l1 .lvl-type{border-color:var(--green-border);background:var(--green-bg);color:var(--green)}
-.level.l2 .lvl-no{background:var(--blue)} .level.l2 .lvl-type{border-color:var(--blue-border);background:var(--blue-bg);color:var(--blue)}
-.level.l3 .lvl-no{background:var(--amber)} .level.l3 .lvl-type{border-color:var(--amber-border);background:var(--amber-bg);color:var(--amber)}
-.level.l4 .lvl-no{background:var(--red)} .level.l4 .lvl-type{border-color:var(--red-border);background:var(--red-bg);color:var(--red)}
-
-/* scenario steps (slide 12) */
-.scenario-step{position:relative;border:1px solid var(--gray200);background:#fff;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow-sm)}
-.scenario-step .step-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
-.scenario-step .step-num{width:26px;height:26px;border-radius:50%;background:var(--amber);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px}
-.scenario-step h3{font-size:15px;color:var(--navy);margin:0}
-.scenario-step p{font-size:13px;line-height:1.5;color:var(--gray700);margin:0}
-
-/* small headers in 2-column layouts */
-.section-label{
-  display:inline-flex;align-items:center;gap:7px;
-  font-size:13px;font-weight:900;color:var(--navy);
-  background:var(--gray100);border:1px solid var(--gray200);
-  padding:6px 12px;border-radius:8px;margin-bottom:12px;
-}
-.section-label::before{content:"";width:5px;height:14px;background:var(--navy);border-radius:2px}
-
-/* takeaway box (slide 3) */
-.takeaway-box{
-  display:flex;align-items:center;gap:18px;
-  background:linear-gradient(135deg,#eff6ff 0%, #dbeafe 100%);
-  border:1.5px solid var(--blue);border-radius:14px;
-  padding:14px 20px;margin-top:12px;box-shadow:var(--shadow-sm);
-}
-.takeaway-box .takeaway-label{flex:0 0 160px;background:var(--navy);color:#fff;border-radius:10px;text-align:center;font-weight:900;font-size:14px;padding:12px 10px;line-height:1.3}
-.takeaway-box .takeaway-text{display:flex;flex-direction:column;gap:4px;color:var(--navy);line-height:1.4}
-.takeaway-box .takeaway-text strong{font-size:19px;font-weight:900}
-.takeaway-box .takeaway-text span{font-size:14px;color:var(--gray700)}
-
-/* navigation control */
-.ctrl{
-  position:fixed;left:0;right:0;bottom:0;background:#fff;
-  border-top:1px solid var(--gray200);display:flex;justify-content:center;align-items:center;gap:18px;
-  padding:14px 16px;box-shadow:0 -4px 12px rgba(15,39,66,.05);
-}
-button{
-  border:1px solid var(--navy);background:var(--navy);color:#fff;
-  padding:9px 18px;border-radius:8px;font-weight:800;cursor:pointer;
-  font-size:14px;transition:all .15s ease;
-}
-button:hover{background:#1a3a5f}
-.count{font-weight:900;color:var(--navy);font-size:15px;font-variant-numeric:tabular-nums;min-width:60px;text-align:center}
-.progress{position:fixed;top:0;left:0;height:3px;background:var(--blue);transition:width .25s ease;z-index:100}
-
-/* PDF save button (top right) */
-.pdf-btn{
-  position:fixed;top:14px;right:18px;z-index:101;
-  background:#fff;color:var(--navy);border:1.5px solid var(--navy);
-  padding:9px 16px;border-radius:8px;font-weight:800;font-size:13px;
-  display:inline-flex;align-items:center;gap:8px;cursor:pointer;
-  box-shadow:var(--shadow-md);transition:all .15s ease;font-family:inherit;
-}
-.pdf-btn:hover{background:var(--navy);color:#fff}
-.pdf-btn svg{width:14px;height:14px;display:block}
-
-/* print styles for PDF export */
-@media print{
-  @page{size:1280px 720px;margin:0}
-  html,body{background:#fff!important;margin:0!important;padding:0!important}
-  .deck{height:auto!important;overflow:visible!important;display:block!important;background:#fff!important}
-  .slide{
-    position:relative!important;left:auto!important;top:auto!important;
-    transform:none!important;display:block!important;
-    width:1280px!important;height:720px!important;
-    page-break-after:always;break-after:page;page-break-inside:avoid;
-    box-shadow:none!important;border-radius:0!important;
-    margin:0!important;
-  }
-  .slide:last-child{page-break-after:auto;break-after:auto}
-  .ctrl,.progress,.pdf-btn{display:none!important}
-}
-
-/* sub-title within cards */
-.kr-sub{font-size:12px;font-weight:700;color:var(--gray500);margin-left:6px}
-
-/* slide-specific fits */
-.s3-fit .message{padding:11px 16px;font-size:16px;line-height:1.45;margin-bottom:14px}
-.s3-fit .grid2{gap:18px}
-.s3-fit .card{padding:11px 14px;margin-bottom:8px}
-.s3-fit .card h3{font-size:15px;margin-bottom:4px;line-height:1.25}
-.s3-fit .card p{font-size:13px;line-height:1.4}
-.s3-fit .takeaway-box{padding:10px 18px;margin-top:10px;gap:14px}
-.s3-fit .takeaway-box .takeaway-label{flex:0 0 140px;font-size:13px;padding:10px 8px}
-.s3-fit .takeaway-box .takeaway-text strong{font-size:17px}
-.s3-fit .takeaway-box .takeaway-text span{font-size:13px}
-.s3-fit .note{bottom:18px;padding:7px 12px;font-size:11.5px}
-
-.s11-wide .map-row{grid-template-columns:240px 28px 1fr}
-.s11-wide .map-row .label-cell{text-align:left;justify-content:flex-start;padding:10px 16px;line-height:1.3;white-space:nowrap}
-
-/* responsive (under 900px) */
-@media(max-width:900px){
-  .deck{height:auto;min-height:calc(100vh - 68px);overflow:visible;padding:0 0 68px}
-  .slide{position:relative;left:auto;top:auto;transform:none;width:100vw;height:auto;min-height:calc(100vh - 68px);overflow:auto;padding:30px 20px 80px;border-radius:0}
-  .cover,.grid2,.grid3,.grid4{grid-template-columns:1fr}
-  .cover h1{font-size:36px}
-  h2{font-size:24px}
-  .message{font-size:15px}
-  .note{position:relative;left:auto;right:auto;bottom:auto;margin-top:18px}
-  .map-row{grid-template-columns:1fr;gap:6px}
-  .map-row .arrow-cell{display:none}
-  .level{grid-template-columns:1fr}
-  .takeaway-box{flex-direction:column;align-items:flex-start}
-}
-</style></head>
+.sheetClose{display:none}
+@media(min-width:761px){ .mobileMetaCard{display:none} }
+</style>
+</head>
 <body>
-<div class="progress" id="progress"></div>
-<main class="deck">
-
-<!-- ============ SLIDE 1: COVER ============ -->
-<section class="slide active">
-  <div class="cover">
-    <div>
-      <div class="label">Toward an AECO AI Engineer 그룹 과제</div>
-      <h1>건설산업을 위한<br/>증폭형 AI 협업 체계</h1>
-      <div class="sub-kr">AI의 역할 = 탐색·검토, 사람의 역할 = 판단·책임</div>
-      <div class="desc">제2의 뇌 · 실행 에이전트 · HITL · 방어 설계를 통합한 AECO AI Engineer 운영모델</div>
-      <div class="pill">스마트건설 · 건설관리학과 · 현대건설 3기 발표</div>
-    </div>
-    <div class="flow">
-      <h3>한눈에 보기</h3>
-      <div class="flow-step blue"><div class="n">1</div><div class="body"><b>자료 연결</b><span>계약 · 도면 · 공정 · 사진 · 회의록을 하나의 이슈 단위로 통합</span></div></div>
-      <div class="arrow">▾</div>
-      <div class="flow-step green"><div class="n">2</div><div class="body"><b>AI 사전 검토</b><span>불일치 · 누락 · 반복 리스크를 검토 후보로 정리</span></div></div>
-      <div class="arrow">▾</div>
-      <div class="flow-step amber"><div class="n">3</div><div class="body"><b>엔지니어 판단</b><span>현장 조건과 책임 범위를 확인해 최종 결정</span></div></div>
-      <div class="arrow">▾</div>
-      <div class="flow-step gray"><div class="n">4</div><div class="body"><b>조직 지식 축적</b><span>결정 근거와 결과를 다음 프로젝트가 다시 활용</span></div></div>
-      <div class="principle">AI는 검토의 폭 확장, 엔지니어는 판단의 책임 강화</div>
-    </div>
+<header class="topbar">
+  <div class="brand">
+    <b>Global Executive English Tutor</b>
+    <span class="desktoponly">매일 15분, 외신 기사와 비즈니스 대화로 글로벌 감각을 훈련하는 AI 영어 튜터</span>
   </div>
-  <div class="note"><b>AECO</b> · Architecture, Engineering, Construction, Operations(설계 · 엔지니어링 · 시공 · 운영을 아우르는 건설산업 전 과정).</div>
-</section>
-
-<!-- ============ SLIDE 2: PROBLEM ============ -->
-<section class="slide">
-  <div class="meta"><span class="tag-section">문제 인식</span><span class="page-no">02 / 13</span></div>
-  <h2>왜 AI를 써도 현장 성과로 잘 이어지지 않는가</h2>
-  <div class="message">병목은 ‘AI를 다루는 능력’이 아니라, 자료 · 검토 · 승인 · 기록이 연결되지 않은 ‘업무 구조’ 자체에 있다.</div>
-  <div class="grid2">
-    <div>
-      <div class="section-label">현장에서 관찰되는 모순</div>
-      <div class="card amber"><h3><span class="badge">A</span>AI사용법은 배웠다</h3><p>그러나 현장별 계약 조건 · 공정 제약 · 협력사 상황까지 반영하기는 여전히 어렵다.</p></div>
-      <div class="card amber"><h3><span class="badge">B</span>자료는 쌓였다</h3><p>그러나 버전 · 시점 · 맥락이 연결되지 않아 비교 · 검토하기 어렵다.</p></div>
-      <div class="card amber"><h3><span class="badge">C</span>답변은 빨라졌다</h3><p>그러나 근거 · 승인선 없이는 보고 · 협의 · 시공 판단으로 이어지지 않는다.</p></div>
-    </div>
-    <div>
-      <div class="section-label">이 모순의 구조적 원인</div>
-      <div class="card red"><h3><span class="badge">1</span>프로젝트 맥락이 구조화되지 않았다</h3><p>계약 · 공정 · 협력사 조건이 AI가 종합할 수 있는 형태로 정리돼 있지 않다.</p></div>
-      <div class="card red"><h3><span class="badge">2</span>버전 · 적용 시점이 연결되지 않는다</h3><p>무엇이 최신본 · 적용본인지 합의되지 않은 채 자료만 누적된다.</p></div>
-      <div class="card red"><h3><span class="badge">3</span>출처 · 승인 책임이 표시되지 않는다</h3><p>AI 산출물에 근거 문단과 책임자가 함께 남지 않아 공식 판단 근거로 쓰기 어렵다.</p></div>
-    </div>
+  <div class="spacer"></div>
+  <div class="date desktoponly" id="topDate">—</div>
+  <div class="tprog" title="오늘의 학습 진행률">
+    <div class="bar"><i id="topProgBar"></i></div>
+    <b id="topProgPct">0%</b>
   </div>
-  <div class="principle">필요한 것은 개별 AI 도구가 아니라, 자료 연결 → 검토 → 승인 → 기록이 이어지는 협업 운영체계다</div>
-  <div class="note"><b>업무 구조</b> · 단순히 시스템 · 폴더 배치가 아니라, 자료가 어떻게 묶이고 누가 어떤 권한으로 검토 · 승인 · 기록하는지를 포함한 운영 방식 전체를 가리킨다.</div>
-</section>
+  <button class="iconbtn tutorToggleDesktop desktoponly" id="btnTutorDesktop" aria-label="AI 튜터 열기" title="AI 튜터">💬</button>
+  <button class="iconbtn" id="btnTheme" aria-label="다크모드 전환" title="다크모드">🌙</button>
+  <button class="iconbtn" id="btnSettings" aria-label="설정 열기" title="설정">⚙️</button>
+</header>
 
-<!-- ============ SLIDE 3: REFERENCE PAPERS ============ -->
-<section class="slide s3-fit">
-  <div class="meta"><span class="tag-section">참고 논문 분석</span><span class="page-no">03 / 13</span></div>
-  <h2>두 참고 논문이 알려주는 AI 활용 구조</h2>
-  <div class="message">중요한 것은 AI가 결과물을 만들었다는 사실이 아니라, <b>탐색 → 실행 → 평가 → 전문가 검토</b>가 하나의 순환 구조로 이어졌다는 점이다.</div>
-  <div class="grid2">
-    <div>
-      <div class="section-label">건설 적용 가능성</div>
-      <div class="card blue"><h3><span class="badge">1</span>단계형 에이전트 운영</h3><p>AI Scientist는 아이디어 발굴 → 실험 → 분석 → 리뷰를 단계화한다. 건설에서는 대안 도출 → 도면 · 시방 대조 → 영향 검토 → 검토의견 작성 흐름으로 재구성할 수 있다.</p></div>
-      <div class="card green"><h3><span class="badge">2</span>근거 기반 공동 추론</h3><p>Medical AI Scientist는 도메인 근거와 전문가 판단을 결합한다. 건설에서는 계약서 · 시방서 · 도면 · 품질 · 안전 기준을 근거로 제시하고, 엔지니어가 현장 조건을 보완해야 한다.</p></div>
-      <div class="card amber"><h3><span class="badge">3</span>자동 리뷰와 교차 검증</h3><p>AI 산출물을 다시 평가하는 구조는 공정 · 원가 · 품질 · 안전 · 계약 관점에서 교차로 검토하는 체계로 적용할 수 있다.</p></div>
+<div class="app">
+  <aside class="panel left" id="leftPanel" aria-label="오늘의 학습">
+    <div class="head">
+      <div class="kicker">오늘의 학습</div>
+      <h2 id="lpTopic">—</h2>
     </div>
-    <div>
-      <div class="section-label">건설 적용 시 통제 조건</div>
-      <div class="card red"><h3><span class="badge">1</span>실패 비용이 크다</h3><p>연구 실험은 반복 실패가 가능하지만, 현장 판단 오류는 재시공 · 공기 지연 · 안전사고로 확대된다.</p></div>
-      <div class="card red"><h3><span class="badge">2</span>데이터 품질이 균일하지 않다</h3><p>최신 도면 · 변경 공문 · 현장 사진 · 작업계획이 서로 다른 형식과 버전으로 존재해 기준 오인이 발생할 수 있다.</p></div>
-      <div class="card red"><h3><span class="badge">3</span>법적 · 기술적 책임이 남는다</h3><p>계약 해석, 구조 · 안전 판단, 시공 지시는 AI가 확정할 수 없으며 승인권자와 전문가 검토가 필요하다.</p></div>
+    <div class="summary">
+      <div class="srow"><span class="k">오늘 날짜</span><span class="v" id="lpDate">—</span></div>
+      <div class="srow"><span class="k">학습 주제</span><span class="v" id="lpTopic2">—</span></div>
+      <div class="srow"><span class="k">외신 기사</span><span class="v" id="lpArticle">—</span></div>
+      <div class="srow"><span class="k">비즈니스 대화</span><span class="v" id="lpDialogue">—</span></div>
+      <div class="srow"><span class="k">예상 시간</span><span class="v">약 12–15분</span></div>
+      <div class="srow"><span class="k">진행률</span><span class="v" id="lpProg">0% (0/8)</span></div>
     </div>
-  </div>
-  <div class="takeaway-box">
-    <div class="takeaway-label">건설 적용 기준</div>
-    <div class="takeaway-text">
-      <strong>AI 결과는 결론이 아니라 “검토 안건”이다</strong>
-      <span>따라서 산출물에는 근거 문서 · 적용 범위 · 위험등급 · 승인 이력이 함께 남아야 한다.</span>
-    </div>
-  </div>
-  <div class="note"><b>AI Scientist / Medical AI Scientist</b> · AI가 연구 아이디어 탐색 → 실행 → 평가 → 리뷰 과정을 자동화 · 반복하는 구조를 제시한 참고 연구.</div>
-</section>
-
-<!-- ============ SLIDE 4: CONSTRUCTION REFRAMING ============ -->
-<section class="slide">
-  <div class="meta"><span class="tag-section">건설 적용 관점</span><span class="page-no">04 / 13</span></div>
-  <h2>연구 자동화 흐름을 “프로젝트 검토 프로세스”로 다시 짠다</h2>
-  <div class="message">건설형 AI는 정답을 대신 내리는 시스템이 아니라, 의사결정 전에 확인해야 할 리스크를 구조화해 보여 주는 검토 체계다.</div>
-  <div class="grid2">
-    <div>
-      <div class="section-label">연구 단계 → 건설 검토 단계</div>
-      <div class="map-row"><div class="label-cell">문제 설정</div><div class="arrow-cell">→</div><div class="desc-cell">설계 · 공법 · 공정 대안에 대한 검토 질문 정의</div></div>
-      <div class="map-row"><div class="label-cell">자료 대조</div><div class="arrow-cell">→</div><div class="desc-cell">BIM · 공정표 · 사진 · 점검기록 · 공문 비교</div></div>
-      <div class="map-row"><div class="label-cell">영향 분석</div><div class="arrow-cell">→</div><div class="desc-cell">공기 · 원가 · 품질 · 안전 · 계약 영향 검토</div></div>
-      <div class="map-row"><div class="label-cell">산출물 정리</div><div class="arrow-cell">→</div><div class="desc-cell">검토의견서 · 회의자료 · RFI · 공문 초안 작성</div></div>
-      <div class="map-row"><div class="label-cell">교차 검증</div><div class="arrow-cell">→</div><div class="desc-cell">계약 · 시방 · 도면 · 승인 기준 재확인</div></div>
-    </div>
-    <div>
-      <div class="section-label">역할 분담</div>
-      <div class="card navy"><h3>한 문장 결론</h3><p style="color:#fff;font-size:16px;font-weight:800;line-height:1.45">AI는 검토 사각지대를 줄이고, 엔지니어는 “실행 여부”와 “책임 범위”를 판단한다.</p></div>
-      <div class="bullets" style="margin-top:16px">
-        <div><b>AI의 기여</b> · 흩어진 자료와 반복 리스크를 연결</div>
-        <div><b>엔지니어의 기여</b> · 검토 질문 설정, 우선순위 판단, 실행 결정</div>
-        <div><b>조직의 기여</b> · 기준 · 승인선 · 조치 이력의 축적</div>
+    <nav class="steps" id="steps" aria-label="학습 단계"></nav>
+    <div style="padding:12px">
+      <div class="donebar">
+        <button class="minibtn" id="btnPrevDay" aria-label="이전 날짜 콘텐츠">‹ 이전</button>
+        <button class="minibtn" id="btnToday" aria-label="오늘 콘텐츠">오늘</button>
+        <button class="minibtn" id="btnNextDay" aria-label="다음 날짜 콘텐츠">다음 ›</button>
       </div>
     </div>
-  </div>
-  <div class="note"><b>BIM</b> · Building Information Modeling. 설계 · 시공 정보를 3D 모델과 속성 데이터로 함께 관리하는 방식. <b>RFI</b> · Request for Information(설계 · 시공 질의 · 답변 공식 기록).</div>
-</section>
+  </aside>
 
-<!-- ============ SLIDE 5: 4 AXES ============ -->
-<section class="slide">
-  <div class="meta"><span class="tag-section">실무 문제 · 4개 축</span><span class="page-no">05 / 13</span></div>
-  <h2>현장에서 반복되는 미해결 과제를 4개 축으로 정리한다</h2>
-  <div class="message">문제의 징후는 이미 자료에 남아 있다. 다만 기준 · 이력 · 책임선이 연결돼 있지 않아서 조기 대응이 어렵다.</div>
-  <div class="grid4">
-    <div class="axis-tile t1">
-      <span class="axis-num">축 1</span>
-      <h3>제2의 뇌</h3>
-      <div class="axis-desc">현장 판단에 필요한 기준과 이력을 한 곳에 구조화해 둔다.</div>
-      <div class="axis-role">지식 구조</div>
-    </div>
-    <div class="axis-tile t2">
-      <span class="axis-num">축 2</span>
-      <h3>실행 에이전트</h3>
-      <div class="axis-desc">반복되는 검토와 대안 탐색을 AI가 상시로 돌린다.</div>
-      <div class="axis-role">검토 실행</div>
-    </div>
-    <div class="axis-tile t3">
-      <span class="axis-num">축 3</span>
-      <h3>HITL <span class="kr-sub">사람 검토</span></h3>
-      <div class="axis-desc">질문 · 우선순위 · 승인 책임은 사람이 확정한다.</div>
-      <div class="axis-role">책임 판단</div>
-    </div>
-    <div class="axis-tile t4">
-      <span class="axis-num">축 4</span>
-      <h3>안전 통제 설계</h3>
-      <div class="axis-desc">오류 · 오염 문서 · 무근거 판단이 결재선으로 흘러가지 않도록 차단한다.</div>
-      <div class="axis-role">신뢰 확보</div>
-    </div>
-  </div>
-  <div class="principle">4개 축은 독립 기능이 아니라, 지식 구조 → AI 실행 → 인간 판단 → 통제 · 기록으로 이어지는 폐쇄형 협업 루프다</div>
-  <div class="note"><b>HITL</b> · Human in the Loop. AI 결과를 사람이 검토하고 승인하는 운영 방식. <b>안전 통제 설계</b> · AI가 잘못 쓰이지 않도록 출처 · 위험등급 · 승인선을 미리 설계하는 것.</div>
-</section>
+  <main class="center" id="center">
+    <div class="card mobileMetaCard" id="mobileMeta"></div>
 
-<!-- ============ SLIDE 6: AXIS 1 - SECOND BRAIN ============ -->
-<section class="slide">
-  <div class="meta"><span class="tag-section">축 1 · 제2의 뇌</span><span class="page-no">06 / 13</span></div>
-  <h2>제2의 뇌 — 판단 근거를 “이슈 단위”로 연결한다</h2>
-  <div class="message">AI가 실무에 쓰이려면 단순한 파일 저장소가 아니라, 계약 · 도면 · 공정 · 품질 · 안전 자료가 서로 참조되는 지식 구조가 필요하다.</div>
-  <div class="grid2">
-    <div>
-      <div class="section-label">실무에서 자주 보는 장면</div>
-      <div class="card amber"><h3>설계 변경이 누락된 채 작업이 진행되는 경우</h3><p>변경 도면은 배포됐지만 협력사 작업계획서와 현장 사진은 이전 기준으로 남아 있다. 슬리브 · 개구부 · 매입물 누락이 뒤늦게 발견되면 <b>재시공 · 공정 간섭 · 책임소재 협의</b>로 확대된다.</p></div>
-    </div>
-    <div>
-      <div class="section-label">제2의 뇌가 해야 하는 일</div>
-      <div class="card blue"><h3><span class="badge">1</span>버전 · 시점 관리</h3><p>최신 문서와 폐기 문서를 구분하고, 적용 시점과 승인 상태를 함께 기록한다.</p></div>
-      <div class="card blue"><h3><span class="badge">2</span>이슈 단위 연결</h3><p>하나의 이슈가 도면 · 공문 · 회의록 · 사진 · 점검표에서 어떻게 이어지는지 연결한다.</p></div>
-      <div class="card blue"><h3><span class="badge">3</span>근거 표기</h3><p>AI 답변에는 출처 · 버전 · 근거 문단 · 적용 한계 · 검토 책임자를 함께 표시한다.</p></div>
-    </div>
-  </div>
-  <div class="principle">제2의 뇌는 자료를 많이 모아 두는 공간이 아니라, 판단에 필요한 근거를 “다시 쓸 수 있는 구조”로 바꾸는 체계다</div>
-  <div class="note"><b>이슈 단위</b> · 하나의 의사결정 거리(예 : “지하 2층 슬리브 누락”)를 중심으로 관련 자료를 묶어 관리하는 방식.</div>
-</section>
+    <section class="card briefing sec" id="sec-brief">
+      <div class="ch"><div class="ico">📌</div><div><h3>오늘의 글로벌 비즈니스 브리핑</h3><div class="sub" id="briefDate">—</div></div></div>
+      <div class="cb">
+        <div class="kicker" style="color:#9fb6df">TODAY'S THEME</div>
+        <div class="topicbig" id="briefTopic">—</div>
+        <div id="briefText"></div>
+        <div class="chips" id="briefChips"></div>
+      </div>
+    </section>
 
-<!-- ============ SLIDE 7: KNOWLEDGE HIERARCHY ============ -->
-<section class="slide">
-  <div class="meta"><span class="tag-section">제2의 뇌 · 지식 계층</span><span class="page-no">07 / 13</span></div>
-  <h2>지식은 “회사 기준 → 작업 이력”까지 한 줄로 이어져야 한다</h2>
-  <div class="message">건설 AI의 지식 구조는 회사 표준, 프로젝트 조건, 팀 절차, 작업 이력이 하나의 맥락으로 연결될 때 현장 판단에 활용될 수 있다.</div>
-  <div>
-    <div class="map-row"><div class="label-cell">회사 단위</div><div class="arrow-cell">→</div><div class="desc-cell">표준 시방, 품질 기준, 공정 · 원가 DB, 전사 리스크 기준</div></div>
-    <div class="map-row"><div class="label-cell">사업본부 · 도메인</div><div class="arrow-cell">→</div><div class="desc-cell">주택 · 인프라 · 플랜트 등 사업 유형별 반복 이슈와 전문 지식</div></div>
-    <div class="map-row"><div class="label-cell">프로젝트 단위</div><div class="arrow-cell">→</div><div class="desc-cell">계약 조건, 설계 기준, 발주처 요구사항, 현장 제약</div></div>
-    <div class="map-row"><div class="label-cell">팀 단위</div><div class="arrow-cell">→</div><div class="desc-cell">공종별 검토 기준, 승인 절차, 협력사 관리 이슈</div></div>
-    <div class="map-row"><div class="label-cell">작업 · 활동 단위</div><div class="arrow-cell">→</div><div class="desc-cell">검사, RFI, NCR, 변경관리, 사진 · 점검 · 조치 이력</div></div>
-  </div>
-  <div class="principle">핵심은 “찾는 지식”에서 “판단에 필요한 자료가 자동으로 묶여 제시되는 지식”으로 바꾸는 것</div>
-  <div class="note"><b>NCR</b> · Non-Conformance Report(부적합 보고서). 기준에 맞지 않는 품질 문제를 기록하고 조치하는 문서.</div>
-</section>
+    <section class="card sec" id="sec-read">
+      <div class="ch"><div class="ico">📰</div><div><h3>오늘의 외신 기사</h3><div class="sub">읽기 · 요약 · 핵심 표현</div></div></div>
+      <div class="cb" id="articleBody"></div>
+    </section>
 
-<!-- ============ SLIDE 8: AXIS 2 - EXECUTION AGENT ============ -->
-<section class="slide">
-  <div class="meta"><span class="tag-section">축 2 · 실행 에이전트</span><span class="page-no">08 / 13</span></div>
-  <h2>실행 에이전트 — 반복 검토와 대안 탐색을 “상시화”한다</h2>
-  <div class="message">에이전트의 역할은 의사결정을 대신하는 것이 아니라, 엔지니어가 검토해야 할 리스크 후보와 대안을 빠짐없이 올려 주는 것이다.</div>
-  <div class="grid2">
-    <div>
-      <div class="section-label">대표적인 탐지 사례</div>
-      <div class="card amber"><h3>공정표 검토</h3><p>일정상으로는 성립해도, 사진상 자재 적치와 양중 동선이 겹치면 <b>후속 작업 지연 가능성</b>을 표시한다.</p></div>
-      <div class="card amber"><h3>품질 리스크</h3><p>점검표가 “이상 없음”이라도, 과거 하자 데이터와 비교해 동일 공종 · 부위의 <b>반복 하자 가능성</b>을 알린다.</p></div>
-      <div class="card amber"><h3>계약 불일치</h3><p>특기시방의 사전 승인 조건이 실행계획 · 공문에 반영되지 않았다면 <b>계약 리스크 후보</b>로 분류한다.</p></div>
-    </div>
-    <div>
-      <div class="section-label">입력 · 작업 · 출력</div>
-      <div class="card blue"><h3>입력 자료</h3><p>공정표 · 사진 · 회의록 · 공문 · 점검표 · BIM · 자재 납기 · 협력사 투입계획</p></div>
-      <div class="card green"><h3>에이전트가 수행하는 작업</h3><p>· 설계 · 공법 대안 비교<br/>· BIM 간섭과 장비 동선 검토<br/>· 일정 누락 · 충돌 · 비현실 기간 표시<br/>· 장납기 자재의 공정 영향 검토<br/>· 과거 하자와 협력사 이슈 비교</p></div>
-      <div class="principle">출력은 “실행 지시”가 아니라, 담당자가 확인할 리스크 후보와 검토 대안</div>
-    </div>
-  </div>
-  <div class="note"><b>실행 에이전트</b> · 정해진 목적(예 : 공정 검토)을 위해 여러 자료를 읽고 비교하며 반복 작업을 수행하는 AI 모듈.</div>
-</section>
+    <section class="card sec" id="sec-listen">
+      <div class="ch"><div class="ico">🎧</div><div><h3>듣기 훈련</h3><div class="sub">speechSynthesis 기반 · 설치 불필요</div></div></div>
+      <div class="cb" id="listenBody"></div>
+    </section>
 
-<!-- ============ SLIDE 9: AXIS 3 - HITL ============ -->
-<section class="slide">
-  <div class="meta"><span class="tag-section">축 3 · Human in the Loop</span><span class="page-no">09 / 13</span></div>
-  <h2>HITL — AI 결과를 “책임 있는 의사결정”으로 연결한다</h2>
-  <div class="message">AI가 대안을 폭발적으로 생성할수록, <b>무엇을 물어볼지 · 어떤 리스크를 우선할지 · 어디까지 책임질지</b>는 엔지니어가 결정해야 한다.</div>
-  <div class="grid2">
-    <div>
-      <div class="section-label">AI가 담당할 일</div>
-      <div class="card blue" style="min-height:230px"><h3><span class="badge">AI</span>탐색 · 정리 · 비교</h3><p style="line-height:1.7">· 자료 수집과 요약<br/>· 불일치 · 누락 탐지<br/>· 대안별 영향 정리<br/>· 근거 문단 · 출처 연결</p></div>
-    </div>
-    <div>
-      <div class="section-label">엔지니어가 담당할 일</div>
-      <div class="card amber" style="min-height:230px"><h3><span class="badge">人</span>판단 · 결정 · 책임</h3><p style="line-height:1.7">· 검토 질문 정의<br/>· 현장 조건과 작업 가능성 판단<br/>· 리스크 우선순위 결정<br/>· 승인 · 보류 · 재검토 결정</p></div>
-    </div>
-  </div>
-  <div class="principle">미래 엔지니어는 자료를 “더 많이 읽는 사람”이 아니라, AI에게 무엇을 검토시킬지 설계하고 결과의 타당성과 책임 범위를 확정하는 <b>AI 운영 엔지니어</b>다</div>
-  <div class="note"><b>AI 운영 엔지니어(AI-Orchestrating Engineer)</b> · 여러 AI 도구와 에이전트를 조율하고, 그 결과를 검증해 최종 의사결정으로 연결하는 엔지니어.</div>
-</section>
+    <section class="card sec" id="sec-dialogue">
+      <div class="ch"><div class="ico">💼</div><div><h3>오늘의 비즈니스 대화</h3><div class="sub" id="dlgTitle">—</div></div></div>
+      <div class="cb" id="dialogueBody"></div>
+    </section>
 
-<!-- ============ SLIDE 10: AXIS 4 - SAFETY CONTROL ============ -->
-<section class="slide">
-  <div class="meta"><span class="tag-section">축 4 · 안전 통제 설계</span><span class="page-no">10 / 13</span></div>
-  <h2>안전 통제 설계 — 쓸 수 있는 범위와 승인선을 “먼저” 정한다</h2>
-  <div class="message">계약 · 구조 · 안전 · 품질 판단은 곧바로 비용과 사고로 이어질 수 있으므로, AI 결과는 “위험도에 따라” 다르게 다뤄야 한다.</div>
-  <div class="grid2">
-    <div>
-      <div class="section-label">AI 결과 위험 등급별 처리</div>
-      <div class="level l1"><div class="lvl-no">L1</div><div class="lvl-type">요약 · 초안</div><div class="lvl-action">담당자 검토 후 사용</div></div>
-      <div class="level l2"><div class="lvl-no">L2</div><div class="lvl-type">공정 · 품질 영향</div><div class="lvl-action">담당자 확인 및 근거 보완</div></div>
-      <div class="level l3"><div class="lvl-no">L3</div><div class="lvl-type">계약 · 안전 영향</div><div class="lvl-action">관리자 · 전문가 승인</div></div>
-      <div class="level l4"><div class="lvl-no">L4</div><div class="lvl-type">구조 · 시공 지시</div><div class="lvl-action">AI 확정 금지, 공식 검토 절차 적용</div></div>
-    </div>
-    <div>
-      <div class="section-label">통제 절차와 점검 항목</div>
-      <div class="card green"><h3>통제 절차(하네스) 6단계</h3><p>① 최신 승인본 확인 → ② 기준 · 코드 일치 확인 → ③ 입력값 · 단위 검증 → ④ 별도 계산 엔진 재검증 → ⑤ 위험 시 상위 승인 → ⑥ 인간 최종 승인</p></div>
-      <div class="card"><h3>상시 점검 항목</h3><p>출처 문서, 근거 문단, 문서 버전, 권한 통제, 오염 문서 차단, 대용량 데이터 분할 처리</p></div>
-      <div class="principle">출처 · 버전 · 승인선이 없는 AI 답변은 보고 · 협의 · 시공 지시의 근거로 쓰지 않는다</div>
-    </div>
-  </div>
-  <div class="note"><b>하네스(harness)</b> · AI가 위험한 방식으로 쓰이지 않도록 감싸는 통제 장치. <b>할루시네이션</b> · AI가 사실이 아닌 내용을 그럴듯하게 만들어 내는 현상.</div>
-</section>
+    <section class="card sec" id="sec-speak">
+      <div class="ch"><div class="ico">🎙️</div><div><h3>말하기 연습 (역할극)</h3><div class="sub">역할 · 상황 선택 후 따라 말하기</div></div></div>
+      <div class="cb" id="speakBody"></div>
+    </section>
 
-<!-- ============ SLIDE 11: INTEGRATED SYSTEM ============ -->
-<section class="slide s11-wide">
-  <div class="meta"><span class="tag-section">통합 시스템</span><span class="page-no">11 / 13</span></div>
-  <h2>Construction AI Collaboration OS · 5개 계층 운영 구조</h2>
-  <div class="message">제2의 뇌, 실행 에이전트, HITL, 안전 통제 설계를 “데이터 흐름과 승인 절차” 안에 통합한다.</div>
-  <div>
-    <div class="map-row"><div class="label-cell">① 데이터 계층<br/><span style="font-size:11px;font-weight:600;opacity:.85">Data Layer</span></div><div class="arrow-cell">→</div><div class="desc-cell">계약 · 도면 · BIM · 공정표 · 회의록 · 공문 · 사진 · 점검표 수집</div></div>
-    <div class="map-row"><div class="label-cell">② 지식 계층<br/><span style="font-size:11px;font-weight:600;opacity:.85">Knowledge Layer</span></div><div class="arrow-cell">→</div><div class="desc-cell">문서 버전 · 공종 · 위치 · 이슈 · 책임 주체를 연결해 “검색 가능한 맥락”으로 정리</div></div>
-    <div class="map-row"><div class="label-cell">③ 에이전트 계층<br/><span style="font-size:11px;font-weight:600;opacity:.85">Agent Layer</span></div><div class="arrow-cell">→</div><div class="desc-cell">설계 · 공정 · 품질 · 안전 · 계약 · 조달 에이전트가 반복 검토 수행</div></div>
-    <div class="map-row"><div class="label-cell">④ 통제 계층<br/><span style="font-size:11px;font-weight:600;opacity:.85">Guardrail Layer</span></div><div class="arrow-cell">→</div><div class="desc-cell">출처 추적, 위험등급, 승인선, 자동 차단 기준 적용</div></div>
-    <div class="map-row"><div class="label-cell">⑤ 의사결정 계층<br/><span style="font-size:11px;font-weight:600;opacity:.85">Decision Layer</span></div><div class="arrow-cell">→</div><div class="desc-cell">엔지니어 승인 · 조치 이력 · 조직 지식으로 환류</div></div>
-  </div>
-  <div class="principle">중앙은 기준 · 템플릿 · 대표 사례를 제공하고, 현장은 프로젝트 데이터로 적용 시나리오를 구체화한다</div>
-  <div class="note"><b>OS</b> · 여기서는 특정 소프트웨어가 아니라 데이터 · 검토 · 승인 · 기록 방식을 함께 움직이게 하는 “업무 운영체계”를 뜻한다.</div>
-</section>
+    <section class="card sec" id="sec-review">
+      <div class="ch"><div class="ico">🃏</div><div><h3>핵심 표현 복습 & 미니 퀴즈</h3><div class="sub">플래시카드 · 즐겨찾기 · 퀴즈</div></div></div>
+      <div class="cb" id="reviewBody"></div>
+    </section>
 
-<!-- ============ SLIDE 12: APPLICATION SCENARIO ============ -->
-<section class="slide">
-  <div class="meta"><span class="tag-section">적용 시나리오</span><span class="page-no">12 / 13</span></div>
-  <h2>적용 예시 — 지하층 골조 공정 지연을 “사전”에 포착하기</h2>
-  <div class="message">AI는 흩어진 신호를 하나의 이슈로 묶어, 담당자가 확인해야 할 지연 리스크를 미리 올려 준다.</div>
-  <div class="grid4">
-    <div class="scenario-step">
-      <div class="step-head"><span class="step-num">1</span><h3>신호 수집</h3></div>
-      <p>회의록 · 철근 반입 지연<br/>사진 · 자재 적치 증가<br/>공정표 · 후속 작업 밀집<br/>조달 · 장납기 자재 대기</p>
+    <section class="card sec" id="sec-wrap">
+      <div class="ch"><div class="ico">✅</div><div><h3>오늘의 마무리</h3><div class="sub">학습 정리 · 완료 체크</div></div></div>
+      <div class="cb" id="wrapBody"></div>
+    </section>
+  </main>
+
+  <aside class="panel right tutor" id="tutorPanel" aria-label="AI 튜터">
+    <div class="th">
+      <div class="dot"></div>
+      <div><b>AI 비즈니스 영어 튜터</b><br><small id="tutorSub">규칙 기반 로컬 모드</small></div>
+      <span class="modepill" id="tutorMode">LOCAL</span>
+      <button class="iconbtn sheetClose" id="btnTutorClose" aria-label="튜터 닫기" style="margin-left:6px;width:34px;height:34px">✕</button>
     </div>
-    <div class="scenario-step">
-      <div class="step-head"><span class="step-num">2</span><h3>AI 비교 · 분석</h3></div>
-      <p>선후행 작업 충돌<br/>양중 동선 제약<br/>협력사 인원계획 부족<br/>계약 · 승인 조건 누락 가능성</p>
+    <div class="quickq" id="quickQ" aria-label="빠른 질문"></div>
+    <div class="chat" id="chat" aria-live="polite"></div>
+    <div class="tutorfoot">
+      <div class="tutorctrl">
+        <button class="iconbtn" id="btnLang" aria-label="한국어/영어 설명 전환" title="설명 언어 전환">🇰🇷</button>
+        <button class="iconbtn" id="btnClearChat" aria-label="대화 초기화" title="대화 초기화">🗑️</button>
+        <div style="flex:1"></div>
+      </div>
+      <div class="inputrow">
+        <textarea id="chatInput" placeholder="질문 입력 (예: 이 문장 해석해줘 / 퀴즈 내줘)" aria-label="튜터 질문 입력"></textarea>
+        <button class="send" id="btnSend" aria-label="메시지 전송">➤</button>
+      </div>
     </div>
-    <div class="scenario-step">
-      <div class="step-head"><span class="step-num">3</span><h3>엔지니어 판단</h3></div>
-      <p>실제 현장 여건 확인<br/>공기 · 원가 영향 검토<br/>협력사 조정<br/>발주처 보고 여부 결정</p>
-    </div>
-    <div class="scenario-step">
-      <div class="step-head"><span class="step-num">4</span><h3>조치 이력 축적</h3></div>
-      <p>결정 근거 저장<br/>후속 공정 반영<br/>유사 현장에서 재사용<br/>반복 리스크 예방</p>
-    </div>
-  </div>
-  <div class="bullets" style="margin-top:18px">
-    <div><b>사후 보고 → 사전 리스크 공유</b>로 업무 방식이 전환된다.</div>
-    <div>회의록 · 사진 · 공정표가 따로 흩어진 자료가 아니라 <b>하나의 이슈 이력</b>으로 연결된다.</div>
-    <div>엔지니어는 자료 수집보다 <b>조정안 선택과 책임 판단</b>에 시간을 쓸 수 있다.</div>
-  </div>
-  <div class="note">이 시나리오는 특정 프로젝트가 아니라, 건설 현장에서 반복적으로 발생하는 공정관리 유형을 일반화한 예시다.</div>
-</section>
-
-<!-- ============ SLIDE 13: CONCLUSION ============ -->
-<section class="slide">
-  <div class="meta"><span class="tag-section">결론</span><span class="page-no">13 / 13</span></div>
-  <h2>결론 — AI의 확장과 사람의 책임을 “함께” 설계해야 한다</h2>
-  <div class="message">건설 생산성은 인력을 단순 대체하는 방식보다, <b>놓치던 검토를 줄이고 책임 있는 판단을 빠르게 만드는</b> 방식에서 더 크게 올라간다.</div>
-  <div class="grid3">
-    <div class="card green"><h3><span class="badge">＋</span>기대 효과</h3><p style="line-height:1.7">· 검토 범위 확대<br/>· 리스크 조기 탐지<br/>· 현장 경험의 재사용<br/>· 의사결정 근거 축적</p></div>
-    <div class="card red"><h3><span class="badge">!</span>현실적 한계</h3><p style="line-height:1.7">· 데이터 품질 편차<br/>· 도면 · 시방 버전 오류<br/>· 현장 맥락 부족<br/>· 책임선 불명확</p></div>
-    <div class="card blue"><h3><span class="badge">◎</span>운영 원칙</h3><p style="line-height:1.7">· AI는 탐색 · 비교를 확장한다<br/>· 엔지니어는 질문 · 판단을 책임진다<br/>· 조직은 기준 · 승인선을 설계한다<br/>· 모든 결과는 출처와 이력을 남긴다</p></div>
-  </div>
-  <div class="principle">목표는 “AI가 사람을 대신하는 현장”이 아니라, AI로 엔지니어의 사고를 증폭하고 책임 있는 의사결정을 강화하는 현장이다</div>
-  <div class="note">참고 논문 · Towards end-to-end automation of AI research / Towards a Medical AI Scientist.</div>
-</section>
-
-</main>
-
-<button class="pdf-btn" id="pdfBtn" title="PDF로 저장 (Ctrl+P)">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-  PDF 저장하기
-</button>
-
-<div class="ctrl">
-  <button id="prev">← 이전</button>
-  <div class="count"><span id="cur">1</span> / <span id="tot"></span></div>
-  <button id="next">다음 →</button>
+  </aside>
 </div>
 
+<nav class="mobnav" id="mobnav" aria-label="모바일 메뉴">
+  <button data-target="sec-brief" class="on"><span class="mi">🏠</span>Today</button>
+  <button data-target="sec-read"><span class="mi">📰</span>Read</button>
+  <button data-target="sec-listen"><span class="mi">🎧</span>Listen</button>
+  <button data-target="sec-speak"><span class="mi">🎙️</span>Speak</button>
+  <button data-tutor="1"><span class="mi">💬</span>Tutor</button>
+</nav>
+
+<div class="overlay" id="settingsOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="설정">
+    <div class="mh"><h3>⚙️ 설정</h3><button class="iconbtn" id="btnSettingsClose" aria-label="설정 닫기" style="background:var(--bg);color:var(--t2);border-color:var(--line)">✕</button></div>
+    <div class="mb">
+      <div class="note">API Key는 서버로 전송되지 않으며 이 브라우저(localStorage)에만 저장됩니다. 아무것도 입력하지 않아도 기본 학습 기능은 모두 작동합니다.</div>
+      <div class="blocktitle" style="margin:0">외부 데이터 연결</div>
+      <div class="fgroup"><label>News RSS URL</label><div class="hint">RSS 주소 입력 시 매일 기사 헤드라인을 불러옵니다 (CORS 허용 필요).</div><input id="setRss" placeholder="https://example.com/business/rss"/></div>
+      <div class="fgroup"><label>기사 API URL</label><input id="setArticleApi" placeholder="https://api.example.com/today"/></div>
+      <div class="divider"></div>
+      <div class="blocktitle" style="margin:0">AI 튜터 API</div>
+      <div class="fgroup"><label>AI API Endpoint</label><div class="hint">OpenAI 호환 Chat Completions 엔드포인트.</div><input id="setAiEndpoint" placeholder="https://api.openai.com/v1/chat/completions"/></div>
+      <div class="fgroup"><label>AI Model</label><input id="setAiModel" placeholder="gpt-4o-mini"/></div>
+      <div class="fgroup"><label>AI API Key</label><div class="hint">브라우저에만 저장됩니다.</div><input id="setAiKey" type="password" placeholder="sk-..."/></div>
+      <div class="fgroup"><label>콘텐츠 업데이트 시간</label><input id="setUpdateTime" type="time" value="06:00"/></div>
+      <div class="divider"></div>
+      <div class="blocktitle" style="margin:0">화면 / 학습</div>
+      <div class="switchrow"><label for="setDark">다크모드</label><span class="switch"><input type="checkbox" id="setDark"><span class="slider"></span></span></div>
+      <div class="fgroup"><label>글자 크기</label>
+        <div class="seg" role="group" aria-label="글자 크기">
+          <button data-fs="15" id="fsS">작게</button><button data-fs="16" id="fsM" class="on">보통</button><button data-fs="18" id="fsL">크게</button><button data-fs="20" id="fsXL">매우 크게</button>
+        </div>
+      </div>
+      <div class="switchrow"><label for="setHideKo">한국어 해석 숨기기 (영어만 보기)</label><span class="switch"><input type="checkbox" id="setHideKo"><span class="slider"></span></span></div>
+      <div class="divider"></div>
+      <div class="donebar">
+        <button class="btn block" id="btnSaveSettings">저장하고 적용</button>
+        <button class="btn ghost" id="btnReloadContent">기사 다시 불러오기</button>
+        <button class="btn ghost" id="btnResetAll" style="color:#c0392b;border-color:#e3b4b4">전체 초기화</button>
+      </div>
+      <div id="connMsg" class="muted" style="font-size:12.5px"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
 <script>
-const slides=[...document.querySelectorAll(".slide")];
-let i=0;
-tot.textContent=slides.length;
-function updateProgress(){
-  document.getElementById('progress').style.width = ((i+1)/slides.length*100)+'%';
-}
-function show(n){
-  slides[i].classList.remove("active");
-  i=(n+slides.length)%slides.length;
-  slides[i].classList.add("active");
-  cur.textContent=i+1;
-  updateProgress();
-}
-prev.onclick=()=>show(i-1);
-next.onclick=()=>show(i+1);
-document.addEventListener("keydown",e=>{
-  if(e.key==="ArrowRight"||e.key===" ")show(i+1);
-  if(e.key==="ArrowLeft")show(i-1);
+"use strict";
+/* =========================================================================
+   Global Executive English Tutor — 단일 파일 학습 앱
+   데이터: DAYS[] (14일치) · 모드: 기본 / 날짜기반 자동 / 외부연결
+   ========================================================================= */
+const DAYS = [];
+/* compact constructors to keep dataset readable */
+const S=(en,ko,note)=>({en,ko,note:note||""});
+const V=(word,meaning,example)=>({word,meaning,example});
+const L=(speaker,en,ko)=>({speaker,en,ko});
+const Q=(q,options,answer,explanation)=>({q,options,answer,explanation});
+
+/* ===== Day 1 — Global Supply Chain Risk ===== */
+DAYS.push({
+  topic:"Global Supply Chain Risk", topicKo:"글로벌 공급망 리스크",
+  brief:"공급망은 더 이상 비용·효율의 문제가 아니라 전략·안보의 문제입니다. 단일 소싱 의존을 줄이고 가시성(visibility)을 확보하는 것이 경영 의제의 핵심으로 떠올랐습니다.",
+  chips:["Resilience","Nearshoring","Visibility","Single-sourcing"],
+  article:{
+    title:"Companies Rethink Global Supply Chains as Resilience Outweighs Cost",
+    source:"Sample Business Wire (학습용 재구성)", url:"https://example.com/supply-chain-resilience",
+    englishSummary:[
+      "Global firms are shifting from a cost-first model to a resilience-first supply chain strategy.",
+      "Concentrated single-country sourcing is now seen as a strategic vulnerability.",
+      "Nearshoring and 'China plus one' strategies are accelerating across industries.",
+      "Executives are investing in real-time visibility tools to track supplier risk.",
+      "Higher inventory and dual sourcing raise costs but reduce disruption exposure."
+    ],
+    koreanSummary:"글로벌 기업들이 비용 우선에서 회복탄력성 우선으로 공급망 전략을 전환하고 있습니다. 단일 국가 집중 소싱은 전략적 취약점으로 인식되며, 니어쇼어링과 '차이나 플러스 원' 전략이 확산되고 있습니다. 경영진은 실시간 가시성 도구에 투자하고 있으며, 이는 비용 상승을 동반하지만 공급 중단 리스크를 줄입니다.",
+    keySentences:[
+      S("Resilience is increasingly outweighing cost in supply chain decisions.","공급망 의사결정에서 회복탄력성이 점점 비용보다 우선시되고 있다.","outweigh = ~보다 더 중요하다. 경영 보고에 유용."),
+      S("Over-reliance on a single source has become a strategic vulnerability.","단일 공급원에 대한 과도한 의존은 전략적 취약점이 되었다.","over-reliance on ~ : ~에 대한 과의존."),
+      S("Firms are diversifying their supplier base to mitigate disruption.","기업들은 공급 중단을 완화하기 위해 공급사 기반을 다변화하고 있다.","mitigate = 완화하다 (리스크 보고 단골 표현)."),
+      S("Real-time visibility allows executives to act before a bottleneck escalates.","실시간 가시성은 병목이 확대되기 전에 경영진이 대응할 수 있게 한다.","escalate = (문제가) 확대되다."),
+      S("The trade-off is clear: greater resilience comes at a higher carrying cost.","트레이드오프는 분명하다: 더 큰 회복탄력성은 더 높은 보유 비용을 동반한다.","trade-off = 상충관계.")
+    ],
+    vocabulary:[
+      V("resilience","회복탄력성","We are building resilience into every tier of our supply chain."),
+      V("vulnerability","취약점","Single-sourcing exposed a critical vulnerability."),
+      V("diversify","다변화하다","We plan to diversify away from one region."),
+      V("mitigate","완화하다","These measures mitigate downside risk."),
+      V("disruption","중단·교란","A port strike caused major disruption."),
+      V("nearshoring","니어쇼어링(인접국 생산이전)","Nearshoring shortens our lead times."),
+      V("lead time","리드타임(소요기간)","Dual sourcing reduced our lead time."),
+      V("bottleneck","병목","Logistics became the main bottleneck."),
+      V("carrying cost","재고 보유 비용","Higher inventory raises carrying cost."),
+      V("trade-off","상충관계","Every strategy has a trade-off.")
+    ],
+    executiveInsights:[
+      "공급망 전략은 이제 CFO와 CEO의 리스크 의제입니다. '가장 싼 공급사'가 아니라 '가장 견고한 구조'를 묻는 질문으로 바꾸십시오.",
+      "단일 소싱 비중, 핵심 부품의 지리적 집중도를 KPI로 가시화하면 이사회 보고가 설득력을 얻습니다.",
+      "회복탄력성 투자는 비용이 아니라 보험입니다. 1회 중단 손실과 비교해 ROI를 제시하십시오."
+    ],
+    discussionQuestions:[
+      "우리 회사의 가장 큰 단일 소싱 취약점은 무엇이며, 대안 공급사는 확보되어 있습니까?",
+      "회복탄력성 강화에 따른 추가 비용을 이사회에 어떻게 정당화하시겠습니까?",
+      "실시간 공급망 가시성을 위해 가장 먼저 투자해야 할 영역은 어디입니까?"
+    ],
+    keyExpressions:[
+      "We need to de-risk our supply chain. (공급망 리스크를 낮춰야 합니다.)",
+      "Let's not put all our eggs in one basket. (한 곳에 모든 것을 걸지 맙시다.)",
+      "Resilience is a board-level priority now. (회복탄력성은 이제 이사회 차원의 우선순위입니다.)",
+      "We're adopting a China-plus-one approach. (차이나 플러스 원 전략을 채택 중입니다.)",
+      "What's our contingency if this supplier fails? (이 공급사가 무너지면 비상 계획은 무엇입니까?)"
+    ]
+  },
+  dialogue:{
+    title:"Supplier Disruption Briefing", titleKo:"공급 중단 상황 경영 보고",
+    situation:"핵심 부품 공급사의 생산 차질로 납기가 위협받는 상황. 사업부장이 CEO에게 리스크와 대응안을 보고합니다.",
+    roles:["CEO","Operations Head"],
+    lines:[
+      L("Operations Head","I want to flag a supply risk before it escalates.","문제가 커지기 전에 공급 리스크를 미리 보고드리고자 합니다."),
+      L("CEO","Appreciate the heads-up. How exposed are we?","미리 알려줘서 고맙습니다. 우리 노출 정도는 어떻습니까?"),
+      L("Operations Head","One supplier covers 70% of this component. They've had a production halt.","한 공급사가 이 부품의 70%를 담당하는데, 생산이 중단됐습니다."),
+      L("CEO","That's a concentration risk we can't ignore. What's the plan?","무시할 수 없는 집중 리스크네요. 대응안은 무엇입니까?"),
+      L("Operations Head","We're qualifying a second source and drawing down safety stock to bridge the gap.","제2 공급사를 검증 중이며, 안전재고를 활용해 공백을 메우고 있습니다."),
+      L("CEO","Good. Keep me posted, and let's make dual sourcing the new standard.","좋습니다. 계속 업데이트해 주시고, 이중 소싱을 새 기준으로 합시다.")
+    ],
+    expressions:[
+      "I want to flag a risk. (리스크를 짚어 드리고자 합니다.)",
+      "How exposed are we? (우리의 노출 정도는 어떻습니까?)",
+      "to bridge the gap (공백을 메우다)",
+      "Keep me posted. (계속 알려주세요.)"
+    ],
+    alternativePhrases:[
+      "Let me bring something to your attention. (한 가지 말씀드릴 것이 있습니다.)",
+      "What's our risk exposure here? (여기서 우리의 리스크 노출은 어느 정도입니까?)",
+      "to tide us over (당분간 버티게 하다)"
+    ],
+    speakingPractice:[
+      "I want to flag a supply risk before it escalates.",
+      "We're qualifying a second source to reduce concentration risk.",
+      "Let's make dual sourcing the new standard."
+    ]
+  },
+  quiz:[
+    Q("'outweigh'의 의미로 가장 적절한 것은?",["~을 무게로 달다","~보다 더 중요하다","~을 줄이다","~을 측정하다"],1,"outweigh = ~보다 더 중요하다/우선하다."),
+    Q("\"How exposed are we?\"의 비즈니스 의미는?",["우리가 얼마나 유명한가?","우리의 리스크 노출 정도는?","우리가 얼마나 공개됐나?","우리 위치가 어디인가?"],1,"exposure = 리스크 노출. 경영 보고 단골 표현."),
+    Q("단일 공급원 의존을 줄이는 전략을 무엇이라 하나?",["single-sourcing","diversification","outsourcing","escalation"],1,"diversification(다변화)으로 집중 리스크를 완화합니다.")
+  ]
 });
 
-/* mouse wheel navigation with cooldown to prevent skipping multiple slides */
-let wheelLock=false;
-window.addEventListener('wheel', e=>{
-  if(wheelLock) return;
-  if(Math.abs(e.deltaY)<10) return;
-  wheelLock=true;
-  show(i + (e.deltaY>0 ? 1 : -1));
-  setTimeout(()=>{wheelLock=false}, 650);
-}, {passive:true});
+/* ===== Day 2 — AI Industry & Enterprise Adoption ===== */
+DAYS.push({
+  topic:"AI in the Enterprise", topicKo:"기업의 AI 도입",
+  brief:"AI는 파일럿 단계를 지나 손익(P&L)에 영향을 주는 단계로 진입했습니다. 관건은 모델이 아니라 워크플로우 내재화와 거버넌스입니다.",
+  chips:["Generative AI","ROI","Governance","Adoption"],
+  article:{
+    title:"Enterprises Move AI From Pilots to Production, but ROI Discipline Grows",
+    source:"Sample Tech Review (학습용 재구성)", url:"https://example.com/enterprise-ai-roi",
+    englishSummary:[
+      "Enterprises are scaling AI from isolated pilots to production workflows.",
+      "Boards now demand measurable ROI rather than experimentation for its own sake.",
+      "The bottleneck has shifted from technology to change management and data quality.",
+      "Governance, security, and compliance are becoming prerequisites for deployment.",
+      "Winners embed AI into core processes instead of treating it as a side project."
+    ],
+    koreanSummary:"기업들은 AI를 단발성 파일럿에서 실제 운영 워크플로우로 확장하고 있습니다. 이사회는 실험 자체보다 측정 가능한 ROI를 요구합니다. 병목은 기술에서 변화관리와 데이터 품질로 옮겨갔으며, 거버넌스·보안·규정 준수가 배포의 전제조건이 되고 있습니다. 승자는 AI를 부수 프로젝트가 아니라 핵심 프로세스에 내재화합니다.",
+    keySentences:[
+      S("AI is moving from pilots to production at enterprise scale.","AI가 기업 규모에서 파일럿을 넘어 실제 운영으로 이동하고 있다.","at scale = 대규모로."),
+      S("Boards are demanding measurable ROI, not experimentation for its own sake.","이사회는 실험 그 자체가 아니라 측정 가능한 ROI를 요구한다.","for its own sake = 그 자체를 목적으로."),
+      S("The real bottleneck is change management, not the technology.","진짜 병목은 기술이 아니라 변화관리다.","강조 구문: not A, but B 변형."),
+      S("Governance is now a prerequisite, not an afterthought.","거버넌스는 이제 사후 고려가 아니라 전제조건이다.","afterthought = 뒤늦은 생각."),
+      S("Leaders embed AI into core processes rather than bolt it on.","리더는 AI를 덧붙이지 않고 핵심 프로세스에 내재화한다.","bolt on = 덧붙이다(임시적).")
+    ],
+    vocabulary:[
+      V("at scale","대규모로","We need to deploy this at scale."),
+      V("ROI","투자수익률","Show me the ROI before we expand."),
+      V("change management","변화관리","Adoption fails without change management."),
+      V("governance","거버넌스·관리체계","AI governance protects the brand."),
+      V("prerequisite","전제조건","Security is a prerequisite for launch."),
+      V("embed","내재화하다","Embed AI into daily workflows."),
+      V("use case","활용 사례","Start with one high-value use case."),
+      V("deployment","배포·전개","A phased deployment lowers risk."),
+      V("compliance","규정 준수","Compliance can't be an afterthought."),
+      V("augment","보강하다","AI augments, not replaces, our experts.")
+    ],
+    executiveInsights:[
+      "AI 성공의 90%는 기술이 아니라 채택(adoption)입니다. 도입 KPI에 '사용률'과 '시간 절감'을 포함하십시오.",
+      "한 개의 고가치 활용 사례로 시작해 빠른 성과를 증명한 뒤 확장하는 것이 이사회 설득에 효과적입니다.",
+      "AI 거버넌스(데이터·보안·윤리)를 초기에 설계하지 않으면 나중에 평판 리스크로 돌아옵니다."
+    ],
+    discussionQuestions:[
+      "우리 조직에서 가장 빠르게 ROI를 증명할 수 있는 AI 활용 사례는 무엇입니까?",
+      "AI 도입의 가장 큰 장애물은 기술입니까, 사람입니까?",
+      "AI 거버넌스 책임은 누가 져야 합니까?"
+    ],
+    keyExpressions:[
+      "Let's move from pilot to production. (파일럿에서 실제 운영으로 갑시다.)",
+      "Show me the ROI. (투자수익을 보여주세요.)",
+      "Let's start with one high-value use case. (고가치 사례 하나로 시작합시다.)",
+      "Governance can't be an afterthought. (거버넌스는 사후 고려가 될 수 없습니다.)",
+      "AI should augment our people, not replace them. (AI는 사람을 대체가 아닌 보강해야 합니다.)"
+    ]
+  },
+  dialogue:{
+    title:"AI Investment Review", titleKo:"AI 투자 검토 회의",
+    situation:"AI 파일럿을 전사 확장할지 결정하는 회의. 사업부장이 CFO에게 투자 효과를 설명합니다.",
+    roles:["CFO","Business Unit Head"],
+    lines:[
+      L("CFO","Before we scale this, I need to see a clear return.","확장하기 전에 명확한 수익을 봐야 합니다."),
+      L("Business Unit Head","The pilot cut processing time by 40% in three months.","파일럿은 3개월 만에 처리 시간을 40% 단축했습니다."),
+      L("CFO","Encouraging. Is that sustainable at full scale?","고무적이군요. 전면 확장에서도 지속 가능합니까?"),
+      L("Business Unit Head","Yes, if we invest in training and data governance up front.","네, 교육과 데이터 거버넌스에 선제 투자한다면요."),
+      L("CFO","Then let's fund it in phases and tie funding to milestones.","그러면 단계적으로 재원을 배정하고 자금을 마일스톤에 연동합시다."),
+      L("Business Unit Head","Agreed. I'll come back with a phased rollout plan.","동의합니다. 단계적 전개 계획을 가지고 다시 오겠습니다.")
+    ],
+    expressions:[
+      "I need to see a clear return. (명확한 수익을 봐야 합니다.)",
+      "up front (선제적으로/처음에)",
+      "to tie funding to milestones (자금을 마일스톤에 연동하다)",
+      "a phased rollout (단계적 전개)"
+    ],
+    alternativePhrases:[
+      "I'd like to see the business case. (사업 타당성을 보고 싶습니다.)",
+      "Let's de-risk this with a phased approach. (단계적 접근으로 리스크를 낮춥시다.)"
+    ],
+    speakingPractice:[
+      "The pilot cut processing time by 40% in three months.",
+      "Let's fund it in phases and tie funding to milestones.",
+      "I'll come back with a phased rollout plan."
+    ]
+  },
+  quiz:[
+    Q("'prerequisite'의 의미는?",["선택 사항","전제조건","후속 작업","대안"],1,"prerequisite = 반드시 먼저 갖춰야 할 전제조건."),
+    Q("\"tie funding to milestones\"의 뜻은?",["자금을 한 번에 지급","자금을 성과 지표에 연동","자금을 회수","자금을 동결"],1,"마일스톤(중간 목표) 달성에 자금 집행을 연동한다는 의미."),
+    Q("AI 확장의 '진짜 병목'으로 기사에서 지목한 것은?",["반도체 공급","변화관리","전력 비용","환율"],1,"기사는 기술이 아니라 change management를 병목으로 지목.")
+  ]
+});
 
-/* PDF save — opens print dialog where user picks "PDF로 저장" */
-document.getElementById('pdfBtn').onclick=()=>{window.print()};
+/* ===== Day 3 — Semiconductors ===== */
+DAYS.push({
+  topic:"Semiconductor Supply & Strategy", topicKo:"반도체 공급과 전략",
+  brief:"반도체는 AI 시대의 원유입니다. 첨단 공정 능력은 소수 기업에 집중돼 있고, 각국은 보조금과 수출통제로 공급망 주도권을 다투고 있습니다.",
+  chips:["Advanced nodes","Capex","Export controls","Onshoring"],
+  article:{
+    title:"Chipmakers Pour Capital Into Capacity as AI Demand Outpaces Supply",
+    source:"Sample Markets Daily (학습용 재구성)", url:"https://example.com/semiconductor-capacity",
+    englishSummary:[
+      "AI demand is pushing advanced-chip supply to its limits.",
+      "Leading foundries are committing record capital expenditure to new fabs.",
+      "Advanced manufacturing remains concentrated in a few players and regions.",
+      "Governments use subsidies and export controls to shape the supply chain.",
+      "Customers are signing long-term capacity deals to secure allocation."
+    ],
+    koreanSummary:"AI 수요가 첨단 반도체 공급을 한계까지 밀어붙이고 있습니다. 선도 파운드리는 신규 팹에 기록적인 설비투자를 단행하고 있으며, 첨단 제조는 소수 기업·지역에 집중돼 있습니다. 각국 정부는 보조금과 수출통제로 공급망을 재편하고 있고, 고객사는 물량 확보를 위해 장기 캐파 계약을 체결하고 있습니다.",
+    keySentences:[
+      S("Demand for advanced chips is outpacing available supply.","첨단 칩 수요가 가용 공급을 앞지르고 있다.","outpace = 앞지르다."),
+      S("Foundries are committing record capital expenditure to new capacity.","파운드리는 신규 캐파에 기록적인 설비투자를 단행하고 있다.","capital expenditure = capex, 설비투자."),
+      S("Advanced node manufacturing is highly concentrated.","첨단 공정 제조는 고도로 집중돼 있다.","node = 공정 미세화 수준."),
+      S("Export controls are reshaping global chip flows.","수출통제가 글로벌 칩 흐름을 재편하고 있다.","reshape = 재편하다."),
+      S("Customers lock in allocation through long-term agreements.","고객사는 장기 계약으로 물량을 확보한다.","lock in = 확정/고정하다.")
+    ],
+    vocabulary:[
+      V("foundry","파운드리(위탁생산)","The foundry is fully booked."),
+      V("capex","설비투자","Capex is at a record high."),
+      V("advanced node","첨단 미세공정","Only a few firms master advanced nodes."),
+      V("outpace","앞지르다","Demand outpaces supply."),
+      V("allocation","물량 배정","We secured priority allocation."),
+      V("export control","수출통제","Export controls limit certain sales."),
+      V("onshoring","자국 생산화","Subsidies encourage onshoring."),
+      V("yield","수율","Higher yield lowers unit cost."),
+      V("lock in","확보·고정하다","Lock in capacity early."),
+      V("ramp up","증산하다","We will ramp up production next year.")
+    ],
+    executiveInsights:[
+      "반도체는 단순 부품이 아니라 지정학 자산입니다. 핵심 칩의 공급 출처와 대체 가능성을 이사회 리스크 지도에 포함하십시오.",
+      "장기 캐파 계약은 가격보다 '물량 확보'가 핵심입니다. 공급 불확실성이 클수록 선계약의 가치가 큽니다.",
+      "수출통제·보조금 같은 정책 변수는 분기마다 모니터링해야 할 경영 변수입니다."
+    ],
+    discussionQuestions:[
+      "우리 제품의 핵심 칩 공급은 얼마나 안정적입니까?",
+      "수출통제가 강화되면 우리 공급망에 어떤 영향이 있습니까?",
+      "장기 캐파 확보와 가격 유연성 중 무엇을 우선해야 합니까?"
+    ],
+    keyExpressions:[
+      "Demand is outpacing supply. (수요가 공급을 앞지르고 있습니다.)",
+      "We need to lock in allocation early. (물량을 일찍 확보해야 합니다.)",
+      "This is a geopolitical asset, not just a component. (이건 단순 부품이 아니라 지정학 자산입니다.)",
+      "Let's secure long-term capacity. (장기 캐파를 확보합시다.)",
+      "We'll ramp up in phases. (단계적으로 증산하겠습니다.)"
+    ]
+  },
+  dialogue:{
+    title:"Securing Chip Allocation", titleKo:"반도체 물량 확보 협상",
+    situation:"공급 부족 상황에서 고객사 임원이 파운드리 파트너에게 우선 물량을 요청합니다.",
+    roles:["Customer Executive","Foundry Partner"],
+    lines:[
+      L("Customer Executive","Given the shortage, we'd like to secure priority allocation.","공급 부족을 감안해 우선 물량을 확보하고 싶습니다."),
+      L("Foundry Partner","Understandable. Capacity is tight through next year.","이해합니다. 캐파가 내년까지 빠듯합니다."),
+      L("Customer Executive","We're prepared to commit to a multi-year volume agreement.","다년 물량 계약을 약정할 준비가 되어 있습니다."),
+      L("Foundry Partner","That helps us plan capex. Let's align on volumes and pricing.","그러면 설비투자 계획에 도움이 됩니다. 물량과 가격을 맞춰봅시다."),
+      L("Customer Executive","Fair. In return, we'd ask for guaranteed lead times.","좋습니다. 대신 보장된 리드타임을 요청드립니다."),
+      L("Foundry Partner","We can build that into the contract.","계약에 반영할 수 있습니다.")
+    ],
+    expressions:[
+      "to secure priority allocation (우선 물량을 확보하다)",
+      "Capacity is tight. (캐파가 빠듯합니다.)",
+      "a multi-year volume agreement (다년 물량 계약)",
+      "in return (그 대가로)"
+    ],
+    alternativePhrases:[
+      "We'd like to be first in line for capacity. (캐파에서 우선순위를 받고 싶습니다.)",
+      "Let's align on terms. (조건을 맞춰봅시다.)"
+    ],
+    speakingPractice:[
+      "We'd like to secure priority allocation given the shortage.",
+      "We're prepared to commit to a multi-year volume agreement.",
+      "In return, we'd ask for guaranteed lead times."
+    ]
+  },
+  quiz:[
+    Q("'capex'가 뜻하는 것은?",["운영비","설비투자","마케팅비","인건비"],1,"capex = capital expenditure, 설비투자."),
+    Q("\"Capacity is tight.\"의 의미는?",["생산능력이 여유롭다","생산능력이 빠듯하다","품질이 좋다","가격이 낮다"],1,"tight = 여유 없이 빠듯한."),
+    Q("물량을 미리 확정/확보한다는 표현은?",["ramp down","lock in","write off","spin off"],1,"lock in = 확보·고정하다.")
+  ]
+});
 
-function fitDeck(){
-  const s=Math.min((window.innerWidth-36)/1280,(window.innerHeight-132)/720,1);
-  document.documentElement.style.setProperty('--deck-scale', Math.max(s,0.45));
+/* ===== Day 4 — Energy Transition ===== */
+DAYS.push({
+  topic:"Energy Transition", topicKo:"에너지 전환",
+  brief:"에너지 전환은 비용·안정성·탄소의 삼중 과제를 동시에 풉니다. AI 데이터센터 전력 수요 급증으로 '안정적 청정전력' 확보가 새로운 경쟁력이 되었습니다.",
+  chips:["Decarbonization","Grid","Power demand","Energy mix"],
+  article:{
+    title:"Surging Power Demand Reshapes the Economics of the Energy Transition",
+    source:"Sample Energy Report (학습용 재구성)", url:"https://example.com/energy-transition",
+    englishSummary:[
+      "Electricity demand is surging, driven partly by AI data centers.",
+      "Companies seek a balance of cost, reliability, and decarbonization.",
+      "Grid capacity and permitting are emerging as critical constraints.",
+      "Long-term clean power agreements are becoming a competitive advantage.",
+      "The transition is a multi-decade shift requiring sustained capital."
+    ],
+    koreanSummary:"전력 수요가 AI 데이터센터 등에 힘입어 급증하고 있습니다. 기업들은 비용·안정성·탈탄소의 균형을 추구하며, 송전망 용량과 인허가가 핵심 제약으로 떠올랐습니다. 장기 청정전력 계약은 경쟁우위가 되고 있고, 에너지 전환은 지속적 자본이 필요한 수십 년의 전환입니다.",
+    keySentences:[
+      S("Electricity demand is surging across data-intensive industries.","데이터 집약 산업 전반에서 전력 수요가 급증하고 있다.","surge = 급증하다."),
+      S("Companies must balance cost, reliability, and decarbonization.","기업은 비용·안정성·탈탄소를 균형 있게 맞춰야 한다.","balance A, B and C 구조."),
+      S("Grid capacity has become a binding constraint.","송전망 용량이 결정적 제약이 되었다.","binding constraint = 결정적 제약."),
+      S("Long-term clean power deals lock in both price and supply.","장기 청정전력 계약은 가격과 공급을 동시에 확보한다.","lock in both A and B."),
+      S("This is a multi-decade transition, not a quick fix.","이것은 빠른 해결책이 아니라 수십 년의 전환이다.","quick fix = 임시방편.")
+    ],
+    vocabulary:[
+      V("decarbonization","탈탄소화","Decarbonization is a board priority."),
+      V("reliability","안정성·신뢰성","Grid reliability matters most."),
+      V("grid","전력망","The grid needs major upgrades."),
+      V("surge","급증하다","Demand surged this quarter."),
+      V("constraint","제약","Permitting is a key constraint."),
+      V("energy mix","에너지 믹스","We're shifting our energy mix."),
+      V("baseload","기저부하 전력","Baseload power ensures stability."),
+      V("permitting","인허가","Permitting delays slow projects."),
+      V("offtake","구매 약정","A long-term offtake reduces risk."),
+      V("quick fix","임시방편","There's no quick fix here.")
+    ],
+    executiveInsights:[
+      "전력은 이제 전략 자원입니다. 신규 사업·데이터센터 입지 결정 시 '안정적 청정전력 확보 가능성'을 1순위 변수로 두십시오.",
+      "장기 전력구매계약(PPA)은 비용 헤지인 동시에 ESG 성과입니다. 두 효과를 함께 보고하면 설득력이 커집니다.",
+      "에너지 전환은 단기 비용이 들지만, 탄소 규제·전력가 변동에 대한 장기 헤지로 접근해야 합니다."
+    ],
+    discussionQuestions:[
+      "우리 사업의 전력 의존도와 탄소 노출은 어느 정도입니까?",
+      "안정적 청정전력 확보가 우리에게 경쟁우위가 될 수 있습니까?",
+      "에너지 전환 투자와 단기 수익성 사이의 균형을 어떻게 맞추시겠습니까?"
+    ],
+    keyExpressions:[
+      "We need a stable, clean power supply. (안정적이고 깨끗한 전력 공급이 필요합니다.)",
+      "There's no quick fix here. (여기엔 임시방편이 없습니다.)",
+      "Let's lock in a long-term PPA. (장기 전력구매계약을 확보합시다.)",
+      "Reliability comes first. (안정성이 우선입니다.)",
+      "This is a multi-decade transition. (이것은 수십 년의 전환입니다.)"
+    ]
+  },
+  dialogue:{
+    title:"Clean Power Sourcing Decision", titleKo:"청정전력 조달 의사결정",
+    situation:"신규 데이터센터 전력 조달 방안을 두고 CEO와 전략 책임자가 논의합니다.",
+    roles:["CEO","Strategy Head"],
+    lines:[
+      L("CEO","Power cost and reliability will make or break this site.","전력 비용과 안정성이 이 사이트의 성패를 가를 겁니다."),
+      L("Strategy Head","Agreed. I recommend a long-term clean power agreement.","동의합니다. 장기 청정전력 계약을 권고드립니다."),
+      L("CEO","Does that lock in price and supply?","그러면 가격과 공급이 모두 확보됩니까?"),
+      L("Strategy Head","Yes, and it strengthens our decarbonization story.","네, 그리고 우리의 탈탄소 스토리도 강화됩니다."),
+      L("CEO","I like the dual benefit. What's the main constraint?","이중 효과가 마음에 듭니다. 주요 제약은 무엇입니까?"),
+      L("Strategy Head","Grid connection and permitting timelines.","송전망 연결과 인허가 일정입니다.")
+    ],
+    expressions:[
+      "to make or break (성패를 가르다)",
+      "to lock in price and supply (가격과 공급을 확보하다)",
+      "the dual benefit (이중 효과)",
+      "the main constraint (주요 제약)"
+    ],
+    alternativePhrases:[
+      "This will be a deciding factor. (이것이 결정적 요인이 될 겁니다.)",
+      "It's a win on two fronts. (두 가지 측면에서 모두 이득입니다.)"
+    ],
+    speakingPractice:[
+      "Power cost and reliability will make or break this site.",
+      "A long-term clean power agreement locks in price and supply.",
+      "The main constraint is grid connection and permitting."
+    ]
+  },
+  quiz:[
+    Q("'surge'의 의미는?",["급감하다","급증하다","유지하다","지연되다"],1,"surge = 급증하다."),
+    Q("\"make or break\"의 뜻은?",["천천히 만들다","성패를 가르다","부수다","수리하다"],1,"성패를 좌우한다는 관용 표현."),
+    Q("기사에서 핵심 제약(constraint)으로 언급된 것은?",["환율","송전망 용량과 인허가","마케팅","인건비"],1,"grid capacity와 permitting이 핵심 제약.")
+  ]
+});
+/* ===== Day 5 — Construction & Infrastructure ===== */
+DAYS.push({
+  topic:"Construction & Infrastructure", topicKo:"건설·인프라",
+  brief:"인프라 투자는 정부 지출과 산업 정책의 교차점입니다. 대형 프로젝트의 성패는 공기·원가 관리와 리스크 배분 구조에 달려 있습니다.",
+  chips:["Megaprojects","Cost overrun","Risk allocation","Backlog"],
+  article:{
+    title:"Infrastructure Spending Rises, but Megaproject Discipline Decides Returns",
+    source:"Sample Construction Journal (학습용 재구성)", url:"https://example.com/infrastructure-megaprojects",
+    englishSummary:[
+      "Public and private infrastructure spending is rising worldwide.",
+      "Megaprojects often suffer cost overruns and schedule delays.",
+      "Clear risk allocation between owner and contractor is decisive.",
+      "Digital tools improve cost control and project visibility.",
+      "A strong, well-managed backlog signals durable revenue."
+    ],
+    koreanSummary:"전 세계적으로 공공·민간 인프라 투자가 늘고 있습니다. 그러나 대형 프로젝트는 원가 초과와 공기 지연을 겪는 경우가 많습니다. 발주처와 시공사 간 명확한 리스크 배분이 성패를 좌우하며, 디지털 도구가 원가 관리와 가시성을 개선합니다. 잘 관리된 수주잔고는 안정적 매출의 신호입니다.",
+    keySentences:[
+      S("Megaprojects frequently run over budget and behind schedule.","대형 프로젝트는 예산 초과와 일정 지연이 잦다.","run over budget = 예산 초과."),
+      S("Clear risk allocation is decisive for project success.","명확한 리스크 배분이 프로젝트 성공에 결정적이다.","decisive = 결정적인."),
+      S("A healthy backlog underpins future revenue.","견실한 수주잔고가 미래 매출을 뒷받침한다.","underpin = 뒷받침하다."),
+      S("Digital tools give owners real-time cost visibility.","디지털 도구는 발주처에 실시간 원가 가시성을 제공한다.","visibility = 가시성."),
+      S("Disciplined execution separates winners from the rest.","규율 있는 실행이 승자와 나머지를 가른다.","discipline = 규율/원칙.")
+    ],
+    vocabulary:[
+      V("megaproject","대형 프로젝트","Megaprojects carry outsized risk."),
+      V("cost overrun","원가 초과","We avoided a cost overrun."),
+      V("backlog","수주잔고","Our backlog hit a record."),
+      V("risk allocation","리스크 배분","Risk allocation must be explicit."),
+      V("milestone","마일스톤","We hit every milestone."),
+      V("underpin","뒷받침하다","Demand underpins growth."),
+      V("contingency","예비비·비상대비","Keep a contingency budget."),
+      V("scope creep","범위 확대(부정적)","Scope creep killed the margin."),
+      V("on schedule","일정대로","The project is on schedule."),
+      V("decisive","결정적인","Execution is decisive.")
+    ],
+    executiveInsights:[
+      "대형 프로젝트의 수익성은 입찰 단계의 리스크 배분에서 80% 결정됩니다. 계약 구조를 원가 관리만큼 중시하십시오.",
+      "수주잔고(backlog)는 단순 합계가 아니라 '질'로 봐야 합니다. 마진과 리스크가 분리된 잔고가 진짜 자산입니다.",
+      "범위 확대(scope creep)는 가장 흔한 마진 침식 요인입니다. 변경관리 프로세스를 계약에 명문화하십시오."
+    ],
+    discussionQuestions:[
+      "우리 프로젝트 포트폴리오에서 원가 초과 리스크가 가장 큰 곳은 어디입니까?",
+      "발주처와의 리스크 배분이 우리에게 불리하게 설계된 계약은 없습니까?",
+      "수주잔고의 '질'을 어떻게 평가하고 보고해야 합니까?"
+    ],
+    keyExpressions:[
+      "Let's keep this project on schedule and on budget. (일정과 예산을 지킵시다.)",
+      "Risk allocation needs to be explicit. (리스크 배분은 명확해야 합니다.)",
+      "We need to manage scope creep. (범위 확대를 관리해야 합니다.)",
+      "Our backlog underpins next year's revenue. (수주잔고가 내년 매출을 뒷받침합니다.)",
+      "Let's build in a contingency. (예비비를 반영합시다.)"
+    ]
+  },
+  dialogue:{
+    title:"Project Delay Negotiation", titleKo:"공기 지연 협의",
+    situation:"공기 지연이 발생한 대형 프로젝트에 대해 발주처 임원과 프로젝트 리더가 대응을 협의합니다.",
+    roles:["Client Executive","Project Leader"],
+    lines:[
+      L("Client Executive","We're concerned the project is slipping behind schedule.","프로젝트가 일정보다 지연되고 있어 우려됩니다."),
+      L("Project Leader","I understand. Let me be transparent about the root cause.","이해합니다. 근본 원인을 투명하게 말씀드리겠습니다."),
+      L("Client Executive","Please. And tell me how you'll recover the timeline.","부탁합니다. 그리고 일정을 어떻게 회복할지 말씀해 주세요."),
+      L("Project Leader","We've added resources and resequenced the critical path.","인력을 보강하고 주공정 순서를 재배열했습니다."),
+      L("Client Executive","Good. I'll need a revised milestone plan by Friday.","좋습니다. 금요일까지 수정된 마일스톤 계획이 필요합니다."),
+      L("Project Leader","You'll have it, with weekly progress reviews going forward.","드리겠습니다. 앞으로 주간 진척 점검도 진행하겠습니다.")
+    ],
+    expressions:[
+      "to slip behind schedule (일정보다 지연되다)",
+      "Let me be transparent. (투명하게 말씀드리겠습니다.)",
+      "to recover the timeline (일정을 회복하다)",
+      "the critical path (주공정)"
+    ],
+    alternativePhrases:[
+      "We're falling behind. (뒤처지고 있습니다.)",
+      "Here's our recovery plan. (회복 계획은 이렇습니다.)"
+    ],
+    speakingPractice:[
+      "Let me be transparent about the root cause.",
+      "We've added resources and resequenced the critical path.",
+      "I'll provide a revised milestone plan by Friday."
+    ]
+  },
+  quiz:[
+    Q("'backlog'의 의미는?",["부채","수주잔고","연체","재고 손실"],1,"backlog = 수주잔고(미이행 계약 잔량)."),
+    Q("\"slip behind schedule\"의 뜻은?",["일정을 앞당기다","일정보다 지연되다","일정을 취소하다","예산을 줄이다"],1,"slip behind = 뒤처지다/지연되다."),
+    Q("마진을 갉아먹는 '범위 확대'를 뜻하는 표현은?",["scope creep","milestone","backlog","contingency"],0,"scope creep = 계획 외 범위 확대.")
+  ]
+});
+
+/* ===== Day 6 — Financial Markets ===== */
+DAYS.push({
+  topic:"Financial Markets", topicKo:"금융시장",
+  brief:"시장은 기대를 거래합니다. 실적보다 가이던스, 사실보다 서프라이즈가 주가를 움직입니다. 경영진의 커뮤니케이션이 곧 밸류에이션입니다.",
+  chips:["Guidance","Volatility","Valuation","Sentiment"],
+  article:{
+    title:"Markets Reward Clear Guidance as Volatility Tests Investor Nerves",
+    source:"Sample Markets Daily (학습용 재구성)", url:"https://example.com/markets-guidance",
+    englishSummary:[
+      "Investors are rewarding companies that give clear, credible guidance.",
+      "Volatility has risen as rate and growth expectations shift.",
+      "Earnings surprises move stocks more than the headline numbers.",
+      "Management communication directly shapes valuation.",
+      "Long-term investors look past short-term noise to fundamentals."
+    ],
+    koreanSummary:"투자자들은 명확하고 신뢰할 수 있는 가이던스를 제시하는 기업을 보상하고 있습니다. 금리·성장 기대가 변하며 변동성이 높아졌고, 어닝 서프라이즈가 헤드라인 수치보다 주가를 더 움직입니다. 경영진의 커뮤니케이션이 밸류에이션을 좌우하며, 장기 투자자는 단기 노이즈를 넘어 펀더멘털을 봅니다.",
+    keySentences:[
+      S("Investors reward clear and credible guidance.","투자자들은 명확하고 신뢰할 수 있는 가이던스를 보상한다.","guidance = 실적 전망 안내."),
+      S("Earnings surprises move stocks more than headline numbers.","어닝 서프라이즈가 헤드라인 수치보다 주가를 더 움직인다.","surprise = 예상 대비 차이."),
+      S("Management communication directly shapes valuation.","경영진 커뮤니케이션이 밸류에이션을 직접 좌우한다.","shape = 형성하다."),
+      S("Long-term investors look past short-term noise.","장기 투자자는 단기 노이즈를 넘어서 본다.","look past = ~을 넘어서 보다."),
+      S("Volatility tends to reward discipline, not panic.","변동성은 패닉이 아니라 원칙을 보상하는 경향이 있다.","volatility = 변동성.")
+    ],
+    vocabulary:[
+      V("guidance","실적 가이던스","We raised our full-year guidance."),
+      V("volatility","변동성","Market volatility spiked."),
+      V("valuation","밸류에이션·기업가치","Our valuation reflects growth."),
+      V("earnings surprise","어닝 서프라이즈","A positive earnings surprise lifted shares."),
+      V("sentiment","투자심리","Sentiment turned cautious."),
+      V("fundamentals","펀더멘털","Focus on the fundamentals."),
+      V("headwind","역풍·악재","FX is a near-term headwind."),
+      V("tailwind","순풍·호재","Demand is a tailwind."),
+      V("look past","넘어서 보다","Investors look past one quarter."),
+      V("credible","신뢰할 수 있는","Give credible targets.")
+    ],
+    executiveInsights:[
+      "가이던스는 약속입니다. 달성 가능한 보수적 목표를 제시하고 초과 달성하는 편이 신뢰를 쌓습니다.",
+      "주가는 '사실'이 아니라 '기대 대비 차이'에 반응합니다. IR 메시지를 기대 관리 관점에서 설계하십시오.",
+      "변동성 국면일수록 일관된 메시지가 프리미엄을 만듭니다. 분기마다 톤을 바꾸지 마십시오."
+    ],
+    discussionQuestions:[
+      "우리의 가이던스는 시장 기대를 적절히 관리하고 있습니까?",
+      "다음 분기 실적에서 시장이 가장 주목할 변수는 무엇입니까?",
+      "단기 주가 변동에 우리는 어떻게 일관되게 대응해야 합니까?"
+    ],
+    keyExpressions:[
+      "We raised our full-year guidance. (연간 가이던스를 상향했습니다.)",
+      "Let's focus on the fundamentals. (펀더멘털에 집중합시다.)",
+      "FX is a near-term headwind. (환율은 단기 역풍입니다.)",
+      "We aim to under-promise and over-deliver. (보수적으로 약속하고 초과 달성하겠습니다.)",
+      "Investors will look past one soft quarter. (투자자는 한 분기 부진은 넘어서 봅니다.)"
+    ]
+  },
+  dialogue:{
+    title:"Investor Meeting", titleKo:"투자자 미팅",
+    situation:"실적 발표 후 IR 미팅에서 투자자가 가이던스에 대해 질문합니다.",
+    roles:["Investor","CFO"],
+    lines:[
+      L("Investor","Your guidance looks conservative. Walk me through your assumptions.","가이던스가 보수적으로 보입니다. 가정을 설명해 주시죠."),
+      L("CFO","We'd rather under-promise and over-deliver in this environment.","이런 환경에서는 보수적으로 약속하고 초과 달성하는 편을 택합니다."),
+      L("Investor","Fair. What are the main headwinds you're watching?","합리적이군요. 주시하는 주요 역풍은 무엇입니까?"),
+      L("CFO","Currency and input costs, though demand remains a tailwind.","환율과 원가입니다. 다만 수요는 여전히 순풍입니다."),
+      L("Investor","And your capital allocation priorities?","자본 배분 우선순위는요?"),
+      L("CFO","Reinvest in growth first, then return excess cash to shareholders.","먼저 성장에 재투자하고, 잉여 현금은 주주에게 환원합니다.")
+    ],
+    expressions:[
+      "Walk me through your assumptions. (가정을 설명해 주세요.)",
+      "to under-promise and over-deliver (보수적으로 약속하고 초과 달성하다)",
+      "main headwinds (주요 역풍)",
+      "capital allocation (자본 배분)"
+    ],
+    alternativePhrases:[
+      "Take me through the numbers. (수치를 짚어 주세요.)",
+      "What's weighing on results? (실적을 누르는 요인은?)"
+    ],
+    speakingPractice:[
+      "We'd rather under-promise and over-deliver in this environment.",
+      "Currency and input costs are the main headwinds we're watching.",
+      "We reinvest in growth first, then return excess cash to shareholders."
+    ]
+  },
+  quiz:[
+    Q("'headwind'의 비즈니스 의미는?",["순풍·호재","역풍·악재","중립","변동성"],1,"headwind = 역풍(악재). 반대는 tailwind."),
+    Q("\"under-promise and over-deliver\"의 뜻은?",["과장하고 부족 달성","보수적 약속, 초과 달성","약속 없이 달성","목표 포기"],1,"기대를 낮추고 실제로 초과 달성하는 전략."),
+    Q("\"Walk me through ~\"의 의미는?",["~로 걸어가다","~을 차근차근 설명하다","~을 생략하다","~을 반대하다"],1,"walk someone through = 단계별로 설명하다.")
+  ]
+});
+
+/* ===== Day 7 — Geopolitical Risk ===== */
+DAYS.push({
+  topic:"Geopolitical Risk", topicKo:"지정학 리스크",
+  brief:"지정학은 더 이상 외부 변수가 아니라 사업 계획의 입력값입니다. 시나리오 플래닝과 공급·시장 다변화가 핵심 대응 도구입니다.",
+  chips:["Scenario planning","Sanctions","Decoupling","Hedging"],
+  article:{
+    title:"Boards Build Geopolitics Into Strategy as Uncertainty Becomes the Norm",
+    source:"Sample Global Affairs (학습용 재구성)", url:"https://example.com/geopolitical-risk",
+    englishSummary:[
+      "Geopolitical uncertainty is now a permanent feature of planning.",
+      "Boards are integrating scenario planning into core strategy.",
+      "Sanctions and trade restrictions can reshape markets overnight.",
+      "Companies hedge by diversifying supply and customer exposure.",
+      "Agility and optionality matter more than precise forecasting."
+    ],
+    koreanSummary:"지정학적 불확실성은 이제 계획의 상수가 되었습니다. 이사회는 시나리오 플래닝을 핵심 전략에 통합하고 있으며, 제재와 무역 규제는 시장을 하룻밤에 바꿀 수 있습니다. 기업은 공급과 고객 노출을 다변화해 헤지하며, 정밀한 예측보다 민첩성과 선택지(optionality)가 중요해졌습니다.",
+    keySentences:[
+      S("Geopolitical uncertainty has become a permanent feature of planning.","지정학적 불확실성이 계획의 상수가 되었다.","feature = 특성/상수."),
+      S("Boards integrate scenario planning into core strategy.","이사회는 시나리오 플래닝을 핵심 전략에 통합한다.","integrate into = ~에 통합하다."),
+      S("Sanctions can reshape a market overnight.","제재는 시장을 하룻밤에 재편할 수 있다.","overnight = 하룻밤 사이에."),
+      S("We hedge by diversifying supply and demand exposure.","공급과 수요 노출을 다변화해 헤지한다.","hedge = 위험을 분산하다."),
+      S("Optionality matters more than precise forecasting.","선택지가 정밀한 예측보다 더 중요하다.","optionality = 선택 가능성.")
+    ],
+    vocabulary:[
+      V("geopolitical","지정학적","Geopolitical risk is rising."),
+      V("scenario planning","시나리오 플래닝","We use scenario planning quarterly."),
+      V("sanctions","제재","New sanctions hit the sector."),
+      V("decoupling","디커플링(분리)","Supply chains are decoupling."),
+      V("hedge","헤지하다·분산하다","We hedge our exposure."),
+      V("exposure","노출","Reduce single-market exposure."),
+      V("optionality","선택지·유연성","We're paying for optionality."),
+      V("contingency","비상 대응","Have a contingency ready."),
+      V("agility","민첩성","Agility beats prediction."),
+      V("overnight","하룻밤 사이에","Rules changed overnight.")
+    ],
+    executiveInsights:[
+      "지정학 리스크는 예측이 아니라 대비의 문제입니다. '맞히기'보다 '어떤 시나리오에도 견디기'를 목표로 하십시오.",
+      "단일 시장·단일 통화·단일 공급에 대한 노출을 정량화해 이사회에 정기 보고하십시오.",
+      "선택지(optionality)에는 비용이 듭니다. 그러나 그 비용은 충격 시 생존을 위한 옵션 프리미엄입니다."
+    ],
+    discussionQuestions:[
+      "우리가 가장 크게 노출된 단일 지정학 리스크는 무엇입니까?",
+      "주요 시나리오별 대응 계획(컨틴전시)이 준비되어 있습니까?",
+      "민첩성을 높이기 위해 의사결정 구조를 어떻게 바꿔야 합니까?"
+    ],
+    keyExpressions:[
+      "Let's run a few scenarios. (몇 가지 시나리오를 돌려봅시다.)",
+      "We need to reduce our exposure. (노출을 줄여야 합니다.)",
+      "Agility beats prediction. (민첩성이 예측을 이깁니다.)",
+      "We're paying for optionality. (선택지를 위해 비용을 지불합니다.)",
+      "Have a contingency ready. (비상 계획을 준비해 두십시오.)"
+    ]
+  },
+  dialogue:{
+    title:"Geopolitical Risk Briefing", titleKo:"지정학 리스크 보고",
+    situation:"새로운 무역 규제 가능성에 대해 해외법인장이 본사 CEO에게 대응 방안을 보고합니다.",
+    roles:["CEO","Regional Head"],
+    lines:[
+      L("Regional Head","New trade restrictions could affect our regional operations.","새로운 무역 규제가 우리 지역 사업에 영향을 줄 수 있습니다."),
+      L("CEO","How material is the potential impact?","잠재적 영향은 얼마나 중대합니까?"),
+      L("Regional Head","Up to 15% of regional revenue, in a worst-case scenario.","최악의 시나리오에서 지역 매출의 최대 15%입니다."),
+      L("CEO","Let's not wait and see. What's our mitigation?","관망하지 맙시다. 완화 방안은 무엇입니까?"),
+      L("Regional Head","Diversify sourcing and pre-position inventory in alternative markets.","소싱을 다변화하고 대체 시장에 재고를 선배치하는 것입니다."),
+      L("CEO","Approved. Build optionality now while we still can.","승인합니다. 가능할 때 미리 선택지를 확보합시다.")
+    ],
+    expressions:[
+      "How material is the impact? (영향이 얼마나 중대합니까?)",
+      "Let's not wait and see. (관망하지 맙시다.)",
+      "What's our mitigation? (완화 방안은 무엇입니까?)",
+      "to build optionality (선택지를 확보하다)"
+    ],
+    alternativePhrases:[
+      "How significant is the exposure? (노출이 얼마나 큽니까?)",
+      "Let's get ahead of this. (선제적으로 대응합시다.)"
+    ],
+    speakingPractice:[
+      "New trade restrictions could affect our regional operations.",
+      "In a worst-case scenario, this affects up to 15% of regional revenue.",
+      "Let's build optionality now while we still can."
+    ]
+  },
+  quiz:[
+    Q("'hedge'의 비즈니스 의미는?",["투자를 늘리다","위험을 분산/방어하다","시장을 떠나다","가격을 올리다"],1,"hedge = 위험을 분산·방어하다."),
+    Q("\"How material is the impact?\"에서 material의 뜻은?",["물질적인","중대한·유의미한","물리적인","재료의"],1,"material = (재무/경영) 중대한·유의미한."),
+    Q("정밀 예측보다 중요하다고 강조된 것은?",["가격","민첩성과 선택지","광고","재고량"],1,"agility & optionality가 강조됨.")
+  ]
+});
+
+/* ===== Day 8 — Global Corporate Strategy ===== */
+DAYS.push({
+  topic:"Global Corporate Strategy", topicKo:"글로벌 기업 전략",
+  brief:"전략의 본질은 '무엇을 하지 않을지' 정하는 것입니다. 자원을 핵심에 집중하고, 비핵심은 과감히 정리하는 포트폴리오 규율이 성과를 가릅니다.",
+  chips:["Focus","Portfolio","Core business","Capital allocation"],
+  article:{
+    title:"Focused Portfolios Outperform as Companies Double Down on the Core",
+    source:"Sample Strategy Review (학습용 재구성)", url:"https://example.com/corporate-strategy-focus",
+    englishSummary:[
+      "Companies with focused portfolios tend to outperform sprawling ones.",
+      "Leaders are doubling down on the core and divesting non-core assets.",
+      "Disciplined capital allocation drives long-term value creation.",
+      "Strategy is as much about what not to do as what to do.",
+      "Clear priorities align the organization and speed execution."
+    ],
+    koreanSummary:"포트폴리오가 집중된 기업이 사업이 산만한 기업보다 성과가 좋은 경향이 있습니다. 리더들은 핵심 사업에 집중 투자하고 비핵심 자산을 매각합니다. 규율 있는 자본 배분이 장기 가치 창출을 견인하며, 전략은 '할 일'만큼 '하지 않을 일'을 정하는 것입니다. 명확한 우선순위가 조직을 정렬하고 실행 속도를 높입니다.",
+    keySentences:[
+      S("Focused portfolios tend to outperform sprawling ones.","집중된 포트폴리오가 산만한 포트폴리오보다 성과가 좋은 경향이 있다.","sprawling = 무질서하게 퍼진."),
+      S("We're doubling down on the core and divesting the rest.","핵심에 집중 투자하고 나머지는 매각하고 있다.","double down = 집중 투자하다."),
+      S("Strategy is about what not to do as much as what to do.","전략은 할 일만큼 하지 않을 일에 관한 것이다.","대구 구조."),
+      S("Disciplined capital allocation creates long-term value.","규율 있는 자본 배분이 장기 가치를 만든다.","disciplined = 규율 있는."),
+      S("Clear priorities align the organization.","명확한 우선순위가 조직을 정렬한다.","align = 정렬하다.")
+    ],
+    vocabulary:[
+      V("portfolio","사업 포트폴리오","Simplify the portfolio."),
+      V("core business","핵심 사업","Protect the core business."),
+      V("divest","매각·정리하다","We will divest non-core units."),
+      V("double down","집중 투자하다","Double down on growth markets."),
+      V("capital allocation","자본 배분","Capital allocation is a CEO job."),
+      V("synergy","시너지","The deal offers real synergy."),
+      V("non-core","비핵심","Sell non-core assets."),
+      V("align","정렬하다","Align teams behind the goal."),
+      V("execution","실행","Strategy fails without execution."),
+      V("value creation","가치 창출","Focus drives value creation.")
+    ],
+    executiveInsights:[
+      "전략 검토의 첫 질문은 '무엇을 더 할까'가 아니라 '무엇을 멈출까'여야 합니다.",
+      "자본 배분은 위임할 수 없는 CEO의 핵심 역할입니다. 우선순위가 곧 전략의 증거입니다.",
+      "비핵심 자산 매각은 후퇴가 아니라 핵심 강화입니다. 시장에 그 논리를 명확히 설명하십시오."
+    ],
+    discussionQuestions:[
+      "우리 포트폴리오에서 핵심과 비핵심을 명확히 구분할 수 있습니까?",
+      "지금 '멈춰야 할' 사업이나 활동은 무엇입니까?",
+      "자본 배분 우선순위가 전략과 일치합니까?"
+    ],
+    keyExpressions:[
+      "Let's double down on the core. (핵심에 집중합시다.)",
+      "We should divest non-core assets. (비핵심 자산을 매각해야 합니다.)",
+      "Strategy is about what not to do. (전략은 하지 않을 일에 관한 것입니다.)",
+      "Let's align resources behind our priorities. (우선순위에 맞춰 자원을 정렬합시다.)",
+      "Disciplined capital allocation comes first. (규율 있는 자본 배분이 먼저입니다.)"
+    ]
+  },
+  dialogue:{
+    title:"Strategy Review", titleKo:"전략 검토 회의",
+    situation:"포트폴리오 재편을 두고 CEO와 사업부장이 핵심 집중 방향을 논의합니다.",
+    roles:["CEO","Division Head"],
+    lines:[
+      L("CEO","We're spread too thin. Let's sharpen our focus.","우리는 너무 분산돼 있습니다. 초점을 더 날카롭게 합시다."),
+      L("Division Head","I agree. Two units are non-core and drain resources.","동의합니다. 두 사업부가 비핵심이고 자원을 소모합니다."),
+      L("CEO","Then let's explore divesting them and reinvesting in the core.","그러면 매각을 검토하고 핵심에 재투자합시다."),
+      L("Division Head","That would free up capital and management attention.","그러면 자본과 경영진의 집중력이 확보됩니다."),
+      L("CEO","Exactly. Strategy is about choosing what not to do.","바로 그겁니다. 전략은 하지 않을 일을 고르는 것입니다."),
+      L("Division Head","I'll prepare the portfolio review for the board.","이사회용 포트폴리오 검토안을 준비하겠습니다.")
+    ],
+    expressions:[
+      "We're spread too thin. (너무 분산돼 있습니다.)",
+      "to sharpen our focus (초점을 날카롭게 하다)",
+      "to free up capital (자본을 확보하다)",
+      "what not to do (하지 않을 일)"
+    ],
+    alternativePhrases:[
+      "We're overextended. (과도하게 벌여놨습니다.)",
+      "Let's concentrate our bets. (베팅을 집중합시다.)"
+    ],
+    speakingPractice:[
+      "We're spread too thin. Let's sharpen our focus.",
+      "Let's divest the non-core units and reinvest in the core.",
+      "Strategy is about choosing what not to do."
+    ]
+  },
+  quiz:[
+    Q("'divest'의 의미는?",["투자하다","매각·정리하다","합병하다","상장하다"],1,"divest = (사업·자산을) 매각·정리하다."),
+    Q("\"spread too thin\"의 뜻은?",["여유가 많다","자원이 과도하게 분산되다","집중돼 있다","수익이 높다"],1,"너무 여러 곳에 분산되어 역량이 얕아진 상태."),
+    Q("\"double down on the core\"의 의미는?",["핵심을 매각하다","핵심에 집중 투자하다","핵심을 두 배로 늘리다(인수)","핵심을 포기하다"],1,"double down = 집중 투자/배가하다.")
+  ]
+});
+/* ===== Day 9 — Leadership & Organizational Culture ===== */
+DAYS.push({
+  topic:"Leadership & Culture", topicKo:"리더십과 조직문화",
+  brief:"전략은 문화를 이기지 못합니다. 신뢰·심리적 안전·명확한 책임이 실행력을 결정합니다. 리더의 일은 정답을 주는 것이 아니라 맥락을 주는 것입니다.",
+  chips:["Trust","Psychological safety","Accountability","Empowerment"],
+  article:{
+    title:"Culture Eats Strategy: Why Trust and Accountability Drive Execution",
+    source:"Sample Leadership Review (학습용 재구성)", url:"https://example.com/leadership-culture",
+    englishSummary:[
+      "Strong culture is a decisive driver of execution and retention.",
+      "Psychological safety lets teams surface problems early.",
+      "Clear accountability prevents diffusion of responsibility.",
+      "Leaders set context and priorities rather than micromanage.",
+      "Trust compounds over time and accelerates decision-making."
+    ],
+    koreanSummary:"강한 문화는 실행력과 인재 유지의 결정적 동인입니다. 심리적 안전은 팀이 문제를 조기에 드러내게 하고, 명확한 책임은 책임 분산을 막습니다. 리더는 마이크로매니징 대신 맥락과 우선순위를 제시하며, 신뢰는 시간이 갈수록 복리로 쌓여 의사결정을 가속합니다.",
+    keySentences:[
+      S("Culture is a decisive driver of execution.","문화는 실행력의 결정적 동인이다.","driver = 동인/원동력."),
+      S("Psychological safety lets teams surface problems early.","심리적 안전은 팀이 문제를 조기에 드러내게 한다.","surface = 표면화하다."),
+      S("Clear accountability prevents the diffusion of responsibility.","명확한 책임은 책임 분산을 막는다.","accountability = (결과) 책임."),
+      S("Leaders set context, not just instructions.","리더는 지시가 아니라 맥락을 제시한다.","context = 맥락."),
+      S("Trust compounds and accelerates decisions.","신뢰는 복리로 쌓여 의사결정을 가속한다.","compound = 복리로 누적되다.")
+    ],
+    vocabulary:[
+      V("accountability","(결과에 대한) 책임","Ownership requires accountability."),
+      V("psychological safety","심리적 안전","Psychological safety boosts candor."),
+      V("empower","권한을 위임하다","Empower your managers."),
+      V("retention","인재 유지","Culture improves retention."),
+      V("candor","솔직함","We value candor in reviews."),
+      V("micromanage","사사건건 관리하다","Don't micromanage strong teams."),
+      V("ownership","주인의식","Give teams ownership."),
+      V("alignment","정렬·합의","Alignment speeds execution."),
+      V("surface","표면화하다","Surface issues early."),
+      V("compound","복리로 누적되다","Trust compounds.")
+    ],
+    executiveInsights:[
+      "심리적 안전이 없으면 나쁜 소식이 위로 올라오지 않습니다. 리더의 첫 임무는 '안전하게 진실을 말할 수 있는' 환경을 만드는 것입니다.",
+      "위임은 통제의 포기가 아니라 확장입니다. 맥락과 경계만 명확히 주고 실행은 맡기십시오.",
+      "문화는 슬로건이 아니라 '무엇을 보상하고 무엇을 용인하는가'로 정의됩니다."
+    ],
+    discussionQuestions:[
+      "우리 조직에서 나쁜 소식은 충분히 빨리 위로 전달됩니까?",
+      "책임 소재가 모호해 의사결정이 지연되는 영역은 어디입니까?",
+      "리더로서 나는 맥락을 주고 있습니까, 지시를 주고 있습니까?"
+    ],
+    keyExpressions:[
+      "Let's create a culture of candor. (솔직함의 문화를 만듭시다.)",
+      "I'll set the context; you own the execution. (맥락은 제가, 실행은 여러분이 맡습니다.)",
+      "Bad news should travel fast. (나쁜 소식은 빨리 전달돼야 합니다.)",
+      "Let's give the team more ownership. (팀에 더 많은 주인의식을 줍시다.)",
+      "Accountability has to be clear. (책임 소재는 명확해야 합니다.)"
+    ]
+  },
+  dialogue:{
+    title:"Leadership Conversation", titleKo:"리더십 대화",
+    situation:"성과가 정체된 팀에 대해 CEO와 사업부장이 문화와 책임 구조를 논의합니다.",
+    roles:["CEO","Division Head"],
+    lines:[
+      L("CEO","I sense the team isn't raising issues until it's too late.","팀이 문제를 너무 늦게야 제기하는 것 같습니다."),
+      L("Division Head","You're right. People are afraid to deliver bad news.","맞습니다. 나쁜 소식을 전하는 것을 두려워합니다."),
+      L("CEO","Then we need to make candor safe and rewarded.","그렇다면 솔직함을 안전하고 보상받는 것으로 만들어야 합니다."),
+      L("Division Head","I'll model it myself and clarify who owns what.","제가 직접 본을 보이고 책임 소재를 명확히 하겠습니다."),
+      L("CEO","Good. Set the context, then empower them to act.","좋습니다. 맥락을 주고, 실행 권한을 위임하세요."),
+      L("Division Head","Understood. Trust first, control second.","알겠습니다. 신뢰가 먼저, 통제는 그 다음입니다.")
+    ],
+    expressions:[
+      "to raise issues (문제를 제기하다)",
+      "to make candor safe (솔직함을 안전하게 만들다)",
+      "to model it myself (직접 본을 보이다)",
+      "who owns what (누가 무엇을 책임지는가)"
+    ],
+    alternativePhrases:[
+      "to flag concerns early (우려를 일찍 알리다)",
+      "to lead by example (솔선수범하다)"
+    ],
+    speakingPractice:[
+      "We need to make candor safe and rewarded.",
+      "I'll model it myself and clarify who owns what.",
+      "Set the context, then empower the team to act."
+    ]
+  },
+  quiz:[
+    Q("'accountability'의 의미로 가장 적절한 것은?",["회계","결과에 대한 책임","계좌","설명서"],1,"accountability = 결과에 책임지는 것."),
+    Q("\"lead by example\"의 뜻은?",["사례를 분석하다","솔선수범하다","예시를 들다","앞장서 가르치다"],1,"솔선수범 = 직접 본을 보이는 리더십."),
+    Q("심리적 안전이 가능하게 하는 것은?",["비용 절감","문제의 조기 표면화","주가 상승","인력 감축"],1,"psychological safety는 문제를 일찍 surface하게 함.")
+  ]
+});
+
+/* ===== Day 10 — ESG & Sustainability ===== */
+DAYS.push({
+  topic:"ESG & Sustainability", topicKo:"ESG와 지속가능성",
+  brief:"ESG는 가치(value)와 평판(reputation)의 교차점입니다. 규제와 투자자 요구가 강화되며, 측정 가능하고 검증 가능한 ESG가 신뢰를 만듭니다.",
+  chips:["Disclosure","Materiality","Net zero","Greenwashing"],
+  article:{
+    title:"ESG Matures: Investors Reward Credible Action Over Bold Claims",
+    source:"Sample Sustainability Brief (학습용 재구성)", url:"https://example.com/esg-credible-action",
+    englishSummary:[
+      "ESG is shifting from broad claims to measurable, audited action.",
+      "Regulators are tightening disclosure requirements globally.",
+      "Investors penalize greenwashing and reward credible progress.",
+      "Materiality focuses effort on what truly affects the business.",
+      "Sustainability and profitability increasingly reinforce each other."
+    ],
+    koreanSummary:"ESG는 광범위한 주장에서 측정·검증 가능한 행동으로 이동하고 있습니다. 규제 당국은 공시 요건을 전 세계적으로 강화하고 있으며, 투자자는 그린워싱을 응징하고 신뢰할 수 있는 진전을 보상합니다. 중대성(materiality)은 사업에 실제로 영향을 주는 사안에 노력을 집중하게 하며, 지속가능성과 수익성은 점점 서로를 강화합니다.",
+    keySentences:[
+      S("ESG is shifting from claims to measurable action.","ESG가 주장에서 측정 가능한 행동으로 이동하고 있다.","measurable = 측정 가능한."),
+      S("Regulators are tightening disclosure requirements.","규제 당국이 공시 요건을 강화하고 있다.","disclosure = 공시."),
+      S("Investors penalize greenwashing.","투자자들은 그린워싱을 응징한다.","greenwashing = 친환경 위장."),
+      S("Materiality directs effort to what truly matters.","중대성은 진짜 중요한 것에 노력을 집중시킨다.","materiality = 중대성."),
+      S("Sustainability and profitability reinforce each other.","지속가능성과 수익성은 서로를 강화한다.","reinforce = 강화하다.")
+    ],
+    vocabulary:[
+      V("disclosure","공시","Enhanced disclosure builds trust."),
+      V("materiality","중대성","Focus on material issues."),
+      V("net zero","넷제로(탄소중립)","We target net zero by 2040."),
+      V("greenwashing","그린워싱","Avoid greenwashing at all costs."),
+      V("stakeholder","이해관계자","Engage every stakeholder."),
+      V("audited","감사받은·검증된","Use audited ESG data."),
+      V("reinforce","강화하다","Good ESG reinforces the brand."),
+      V("governance","지배구조","Strong governance lowers risk."),
+      V("credible","신뢰할 수 있는","Set credible targets."),
+      V("footprint","(탄소) 발자국","Reduce our carbon footprint.")
+    ],
+    executiveInsights:[
+      "ESG는 '얼마나 많이 말하느냐'가 아니라 '얼마나 검증 가능한가'의 문제입니다. 감사받은 데이터로만 약속하십시오.",
+      "중대성(materiality) 평가로 우선순위를 정하면 ESG가 비용이 아니라 리스크 관리·기회 발굴 도구가 됩니다.",
+      "그린워싱은 규제·평판 양쪽에서 가장 비싼 실수입니다. 달성 가능한 목표만 공표하십시오."
+    ],
+    discussionQuestions:[
+      "우리에게 재무적으로 가장 중대한(material) ESG 이슈는 무엇입니까?",
+      "우리의 ESG 목표는 검증 가능하고 달성 가능합니까?",
+      "지속가능성 투자가 수익성과 충돌하는 지점은 어디이며, 어떻게 조화시킬 수 있습니까?"
+    ],
+    keyExpressions:[
+      "Let's focus on what's material. (중대한 것에 집중합시다.)",
+      "We only commit to what we can audit. (검증 가능한 것만 약속합니다.)",
+      "Avoid greenwashing at all costs. (그린워싱은 절대 피해야 합니다.)",
+      "Sustainability and profitability can reinforce each other. (지속가능성과 수익성은 서로를 강화할 수 있습니다.)",
+      "We're targeting net zero by 2040. (2040년 넷제로를 목표로 합니다.)"
+    ]
+  },
+  dialogue:{
+    title:"ESG Strategy Discussion", titleKo:"ESG 전략 논의",
+    situation:"ESG 목표 공표 수준을 두고 CEO와 지속가능성 책임자가 신중하게 논의합니다.",
+    roles:["CEO","Sustainability Officer"],
+    lines:[
+      L("CEO","Investors want bolder ESG targets. Can we deliver?","투자자들은 더 과감한 ESG 목표를 원합니다. 달성 가능합니까?"),
+      L("Sustainability Officer","We can, but only on metrics we can credibly audit.","가능합니다. 단, 신뢰성 있게 검증 가능한 지표에 한해서요."),
+      L("CEO","I'd rather commit conservatively than risk greenwashing.","그린워싱 위험을 감수하기보다 보수적으로 약속하겠습니다."),
+      L("Sustainability Officer","Wise. Let's prioritize material issues first.","현명합니다. 중대한 이슈부터 우선순위를 둡시다."),
+      L("CEO","And frame it as risk management, not just compliance.","그리고 단순 규정 준수가 아니라 리스크 관리로 포지셔닝합시다."),
+      L("Sustainability Officer","Exactly. Credible progress will earn investor trust.","바로 그겁니다. 신뢰할 수 있는 진전이 투자자 신뢰를 얻습니다.")
+    ],
+    expressions:[
+      "Can we deliver? (달성 가능합니까?)",
+      "to commit conservatively (보수적으로 약속하다)",
+      "to prioritize material issues (중대 이슈를 우선하다)",
+      "credible progress (신뢰할 수 있는 진전)"
+    ],
+    alternativePhrases:[
+      "Are these targets achievable? (목표가 달성 가능합니까?)",
+      "Let's not over-promise. (과도하게 약속하지 맙시다.)"
+    ],
+    speakingPractice:[
+      "We can commit, but only on metrics we can credibly audit.",
+      "I'd rather commit conservatively than risk greenwashing.",
+      "Let's frame ESG as risk management, not just compliance."
+    ]
+  },
+  quiz:[
+    Q("'materiality'의 ESG 맥락 의미는?",["물질성","(사업에) 중대한 정도","재료비","공시 분량"],1,"materiality = 사업/재무에 중대한 영향을 주는 정도."),
+    Q("'greenwashing'이란?",["친환경 투자","친환경으로 위장하기","탄소 감축","재생에너지 구매"],1,"실제보다 친환경적으로 과장·위장하는 행위."),
+    Q("기사에서 투자자가 보상한다고 한 것은?",["과감한 주장","검증 가능한 신뢰성 있는 진전","마케팅","목표 상향만"],1,"credible action을 보상하고 claims는 응징.")
+  ]
+});
+
+/* ===== Day 11 — Trade & Tariffs ===== */
+DAYS.push({
+  topic:"Trade & Tariffs", topicKo:"무역과 관세",
+  brief:"관세는 가격이 아니라 전략의 문제입니다. 공급망 재배치, 가격 전가, 원산지 전략이 마진을 지키는 핵심 레버입니다.",
+  chips:["Tariffs","Pass-through","Reshoring","Trade policy"],
+  article:{
+    title:"Tariffs Reshape Sourcing as Firms Weigh Cost, Compliance, and Pricing",
+    source:"Sample Trade Wire (학습용 재구성)", url:"https://example.com/tariffs-sourcing",
+    englishSummary:[
+      "New tariffs are forcing firms to rethink sourcing footprints.",
+      "Companies weigh absorbing costs versus passing them to customers.",
+      "Rules of origin and compliance are becoming strategic levers.",
+      "Reshoring and friend-shoring reduce tariff exposure.",
+      "Pricing power determines who ultimately bears the cost."
+    ],
+    koreanSummary:"새로운 관세가 기업의 소싱 구조 재검토를 강제하고 있습니다. 기업은 비용을 흡수할지 고객에게 전가할지 저울질하며, 원산지 규정과 규정 준수가 전략적 레버가 되고 있습니다. 리쇼어링과 프렌드쇼어링이 관세 노출을 줄이고, 가격 결정력이 결국 누가 비용을 부담할지를 결정합니다.",
+    keySentences:[
+      S("New tariffs are forcing a rethink of sourcing footprints.","새로운 관세가 소싱 구조의 재검토를 강제하고 있다.","footprint = (사업) 거점 구조."),
+      S("Firms weigh absorbing costs versus passing them through.","기업은 비용 흡수와 전가를 저울질한다.","pass through = 전가하다."),
+      S("Rules of origin have become a strategic lever.","원산지 규정이 전략적 레버가 되었다.","rules of origin = 원산지 규정."),
+      S("Reshoring reduces tariff exposure.","리쇼어링이 관세 노출을 줄인다.","reshoring = 자국 회귀."),
+      S("Pricing power decides who bears the cost.","가격 결정력이 누가 비용을 부담할지 결정한다.","pricing power = 가격 결정력.")
+    ],
+    vocabulary:[
+      V("tariff","관세","Tariffs raised our landed cost."),
+      V("pass-through","비용 전가","Full pass-through isn't always possible."),
+      V("rules of origin","원산지 규정","Rules of origin affect duty rates."),
+      V("reshoring","리쇼어링(자국 회귀)","Reshoring cuts tariff risk."),
+      V("friend-shoring","우호국 생산이전","Friend-shoring spreads risk."),
+      V("landed cost","총 도착원가","Compare landed cost, not unit price."),
+      V("duty","관세·세금","Duties vary by category."),
+      V("pricing power","가격 결정력","Brands have pricing power."),
+      V("absorb","흡수하다","We can't absorb all costs."),
+      V("exposure","노출","Cut our tariff exposure.")
+    ],
+    executiveInsights:[
+      "관세 대응은 단순 가격 인상이 아닙니다. 소싱 재배치·원산지 최적화·가격 전가를 조합한 포트폴리오로 접근하십시오.",
+      "비용 전가 가능 여부는 곧 브랜드의 가격 결정력입니다. 전가가 어려운 제품일수록 소싱 전략이 중요합니다.",
+      "관세는 정책 변수입니다. '단가'가 아니라 '총 도착원가(landed cost)' 기준으로 의사결정하십시오."
+    ],
+    discussionQuestions:[
+      "관세 인상 시 우리는 비용을 흡수할 수 있습니까, 전가할 수 있습니까?",
+      "소싱 재배치로 관세 노출을 줄일 여지는 어디에 있습니까?",
+      "우리 제품의 가격 결정력은 경쟁사 대비 어느 정도입니까?"
+    ],
+    keyExpressions:[
+      "Let's look at landed cost, not unit price. (단가가 아니라 총 도착원가를 봅시다.)",
+      "Can we pass this cost through? (이 비용을 전가할 수 있습니까?)",
+      "We need to reduce our tariff exposure. (관세 노출을 줄여야 합니다.)",
+      "Rules of origin work in our favor here. (원산지 규정이 여기선 유리합니다.)",
+      "Reshoring is on the table. (리쇼어링도 검토 대상입니다.)"
+    ]
+  },
+  dialogue:{
+    title:"Tariff Pricing Negotiation", titleKo:"관세 가격 협상",
+    situation:"관세 인상으로 원가가 오른 상황에서 고객사와 가격 조정을 협의합니다.",
+    roles:["Customer Executive","Sales Head"],
+    lines:[
+      L("Sales Head","New tariffs have raised our landed cost significantly.","새 관세로 총 도착원가가 크게 올랐습니다."),
+      L("Customer Executive","I understand, but a full price increase is hard for us.","이해하지만 전액 가격 인상은 저희에게 부담입니다."),
+      L("Sales Head","Let's share the impact. We'll absorb part if you commit volume.","영향을 분담합시다. 물량을 약정하시면 일부는 저희가 흡수하겠습니다."),
+      L("Customer Executive","That's reasonable. Can you also diversify sourcing?","합리적이군요. 소싱도 다변화해 주실 수 있습니까?"),
+      L("Sales Head","Yes, we're already shifting to lower-tariff origins.","네, 이미 관세가 낮은 원산지로 전환 중입니다."),
+      L("Customer Executive","Then let's find a number that works for both sides.","그럼 양쪽 모두에 맞는 숫자를 찾읍시다.")
+    ],
+    expressions:[
+      "to raise landed cost (총 도착원가를 올리다)",
+      "Let's share the impact. (영향을 분담합시다.)",
+      "to absorb part of the cost (비용 일부를 흡수하다)",
+      "a number that works for both sides (양쪽에 맞는 조건)"
+    ],
+    alternativePhrases:[
+      "Let's split the difference. (절충합시다.)",
+      "Can we meet in the middle? (중간에서 만날 수 있을까요?)"
+    ],
+    speakingPractice:[
+      "New tariffs have raised our landed cost significantly.",
+      "We'll absorb part of it if you commit to volume.",
+      "Let's find a number that works for both sides."
+    ]
+  },
+  quiz:[
+    Q("'pass-through'의 의미는?",["비용 흡수","비용 전가","비용 절감","비용 동결"],1,"pass-through = 비용을 가격에 전가하는 것."),
+    Q("'landed cost'란?",["공장 출고가","총 도착원가(관세·운임 포함)","판매가","원재료비"],1,"landed cost = 관세·운임 등을 포함한 총 도착원가."),
+    Q("\"meet in the middle\"의 뜻은?",["중간에서 만나 절충하다","회의실에서 만나다","중간 관리자와 만나다","거래를 중단하다"],0,"서로 양보해 절충한다는 협상 표현.")
+  ]
+});
+/* ===== Day 12 — FX & Interest Rates ===== */
+DAYS.push({
+  topic:"FX & Interest Rates", topicKo:"환율과 금리",
+  brief:"환율과 금리는 글로벌 기업의 손익을 조용히 흔드는 변수입니다. 자연 헤지와 금융 헤지를 결합한 규율 있는 정책이 변동성을 다스립니다.",
+  chips:["Hedging","Rate cycle","Natural hedge","Cash flow"],
+  article:{
+    title:"Currency and Rate Swings Test Treasurers as Hedging Discipline Pays Off",
+    source:"Sample Markets Daily (학습용 재구성)", url:"https://example.com/fx-rates-hedging",
+    englishSummary:[
+      "Currency and interest-rate swings are pressuring global earnings.",
+      "Disciplined hedging programs smooth cash-flow volatility.",
+      "Natural hedges align revenue and cost in the same currency.",
+      "Higher rates raise the cost of capital and discipline investment.",
+      "Treasury is becoming a strategic, not just operational, function."
+    ],
+    koreanSummary:"환율과 금리 변동이 글로벌 실적을 압박하고 있습니다. 규율 있는 헤지 프로그램은 현금흐름 변동성을 완화하며, 자연 헤지는 매출과 비용을 같은 통화로 정렬합니다. 높은 금리는 자본비용을 올려 투자를 규율하고, 재무(트레저리) 기능은 단순 운영을 넘어 전략적 기능이 되고 있습니다.",
+    keySentences:[
+      S("Currency and rate swings are pressuring global earnings.","환율과 금리 변동이 글로벌 실적을 압박하고 있다.","swing = (큰) 변동."),
+      S("Disciplined hedging smooths cash-flow volatility.","규율 있는 헤지가 현금흐름 변동성을 완화한다.","smooth = 완화하다."),
+      S("A natural hedge aligns revenue and cost in one currency.","자연 헤지는 매출과 비용을 한 통화로 정렬한다.","natural hedge = 자연 헤지."),
+      S("Higher rates raise the cost of capital.","높은 금리는 자본비용을 올린다.","cost of capital = 자본비용."),
+      S("Treasury is now a strategic function.","재무는 이제 전략적 기능이다.","treasury = 재무/자금.")
+    ],
+    vocabulary:[
+      V("hedge","헤지하다","We hedge FX exposure quarterly."),
+      V("natural hedge","자연 헤지","A natural hedge cuts FX risk."),
+      V("volatility","변동성","Hedging reduces volatility."),
+      V("cost of capital","자본비용","Higher rates lift the cost of capital."),
+      V("exposure","노출","Reduce our euro exposure."),
+      V("treasury","재무·자금","Treasury manages liquidity."),
+      V("rate cycle","금리 사이클","We're late in the rate cycle."),
+      V("cash flow","현금흐름","Protect cash flow first."),
+      V("appreciation","(통화) 절상","Won appreciation hurt exports."),
+      V("depreciation","(통화) 절하","Depreciation helped margins.")
+    ],
+    executiveInsights:[
+      "환·금리 헤지의 목표는 '이익 극대화'가 아니라 '변동성 축소'입니다. 투기가 아니라 보험으로 접근하십시오.",
+      "자연 헤지(매출·비용 통화 일치)가 가장 저렴한 헤지입니다. 가격·소싱 전략에 통화 관점을 넣으십시오.",
+      "고금리 국면에서는 자본비용이 곧 의사결정 허들입니다. 모든 투자 결정에 자본비용을 명시하십시오."
+    ],
+    discussionQuestions:[
+      "우리의 최대 환·금리 노출은 어디에 있으며 헤지되어 있습니까?",
+      "자연 헤지를 늘릴 수 있는 가격·소싱 기회는 무엇입니까?",
+      "현재 자본비용을 반영하면 어떤 투자 결정이 달라집니까?"
+    ],
+    keyExpressions:[
+      "Let's hedge our FX exposure. (환 노출을 헤지합시다.)",
+      "We aim to reduce volatility, not chase gains. (이익 추구가 아니라 변동성 축소가 목표입니다.)",
+      "A natural hedge is the cheapest hedge. (자연 헤지가 가장 저렴한 헤지입니다.)",
+      "Factor in the cost of capital. (자본비용을 반영하십시오.)",
+      "Protect cash flow first. (현금흐름을 먼저 지킵시다.)"
+    ]
+  },
+  dialogue:{
+    title:"Treasury Review", titleKo:"재무 전략 점검",
+    situation:"환율 변동으로 분기 실적이 흔들린 상황에서 CFO와 재무 책임자가 헤지 정책을 점검합니다.",
+    roles:["CFO","Treasurer"],
+    lines:[
+      L("CFO","FX swings cost us a few points of margin this quarter.","환율 변동으로 이번 분기 마진이 몇 포인트 깎였습니다."),
+      L("Treasurer","Our hedge ratio was too low going into the move.","변동 진입 전 헤지 비율이 너무 낮았습니다."),
+      L("CFO","Let's set a clear policy: hedge the bulk, leave a small open position.","명확한 정책을 세웁시다. 대부분 헤지하고 소액만 오픈 포지션으로."),
+      L("Treasurer","Agreed. I'll also build more natural hedges into pricing.","동의합니다. 가격 정책에도 자연 헤지를 더 반영하겠습니다."),
+      L("CFO","Good. The goal is stability, not speculation.","좋습니다. 목표는 안정성이지 투기가 아닙니다."),
+      L("Treasurer","Understood. I'll bring a revised policy next week.","알겠습니다. 다음 주에 수정된 정책을 가져오겠습니다.")
+    ],
+    expressions:[
+      "cost us a few points of margin (마진을 몇 포인트 깎다)",
+      "hedge ratio (헤지 비율)",
+      "an open position (오픈 포지션/미헤지분)",
+      "stability, not speculation (투기가 아닌 안정성)"
+    ],
+    alternativePhrases:[
+      "It dented our margin. (마진을 깎았습니다.)",
+      "Let's de-risk the exposure. (노출 리스크를 낮춥시다.)"
+    ],
+    speakingPractice:[
+      "FX swings cost us a few points of margin this quarter.",
+      "Let's hedge the bulk and leave only a small open position.",
+      "The goal is stability, not speculation."
+    ]
+  },
+  quiz:[
+    Q("'natural hedge'란?",["금융상품 헤지","매출·비용을 같은 통화로 맞춰 위험을 줄이는 것","환투기","금리 인상"],1,"자연 헤지 = 통화 매칭으로 위험을 상쇄."),
+    Q("\"cost of capital\"의 의미는?",["인건비","자본비용","원재료비","세금"],1,"cost of capital = 자본 조달 비용/투자 허들."),
+    Q("헤지의 올바른 목표로 기사가 강조한 것은?",["이익 극대화","변동성 축소","환투기","금리 예측"],1,"stability(변동성 축소)가 목표, 투기가 아님.")
+  ]
+});
+
+/* ===== Day 13 — M&A and Growth ===== */
+DAYS.push({
+  topic:"M&A and Growth", topicKo:"인수합병과 성장",
+  brief:"M&A는 성장의 지름길이자 가치 파괴의 지름길입니다. 성패는 가격이 아니라 통합(integration)과 시너지 실현에 달려 있습니다.",
+  chips:["Synergy","Due diligence","Integration","Valuation"],
+  article:{
+    title:"Dealmaking Returns, but Integration Decides Whether M&A Creates Value",
+    source:"Sample Deals Review (학습용 재구성)", url:"https://example.com/ma-integration",
+    englishSummary:[
+      "M&A activity is recovering as firms pursue growth and scale.",
+      "Most value is won or lost in integration, not at signing.",
+      "Disciplined due diligence prevents overpaying for synergies.",
+      "Cultural fit is as important as financial fit.",
+      "Clear synergy targets and ownership drive successful deals."
+    ],
+    koreanSummary:"기업들이 성장과 규모를 추구하면서 M&A 활동이 회복되고 있습니다. 대부분의 가치는 계약 체결이 아니라 통합 과정에서 결정됩니다. 규율 있는 실사는 시너지에 대한 과대 지불을 막고, 문화적 적합성은 재무적 적합성만큼 중요합니다. 명확한 시너지 목표와 책임 소재가 성공적 딜을 견인합니다.",
+    keySentences:[
+      S("Most value is won or lost in integration, not at signing.","대부분의 가치는 계약이 아니라 통합에서 결정된다.","win or lose = 좌우되다."),
+      S("Disciplined due diligence prevents overpaying.","규율 있는 실사가 과대 지불을 막는다.","due diligence = 실사."),
+      S("Cultural fit matters as much as financial fit.","문화적 적합성이 재무적 적합성만큼 중요하다.","fit = 적합성."),
+      S("Synergies must be specific, owned, and tracked.","시너지는 구체적이고 책임자가 있으며 추적돼야 한다.","synergy = 시너지."),
+      S("Walk away if the price destroys value.","가격이 가치를 파괴하면 발을 빼라.","walk away = 발을 빼다.")
+    ],
+    vocabulary:[
+      V("due diligence","실사","Due diligence revealed risks."),
+      V("synergy","시너지","Quantify every synergy."),
+      V("integration","통합(PMI)","Integration is where value is made."),
+      V("valuation","밸류에이션·가격산정","The valuation looked stretched."),
+      V("accretive","주당이익을 높이는","The deal is accretive to EPS."),
+      V("dilutive","주당이익을 낮추는","A dilutive deal needs justification."),
+      V("walk away","발을 빼다","Be willing to walk away."),
+      V("earn-out","실적 연동 대가","An earn-out bridges the gap."),
+      V("cultural fit","문화적 적합성","Cultural fit reduces attrition."),
+      V("overpay","과대 지불하다","Discipline avoids overpaying.")
+    ],
+    executiveInsights:[
+      "딜의 성패는 사인하는 날이 아니라 그 후 100일에 결정됩니다. 통합 계획 없이 서명하지 마십시오.",
+      "시너지는 슬라이드가 아니라 책임자와 마감일이 붙은 실행 항목이어야 합니다.",
+      "가장 좋은 협상력은 '걸어 나갈 수 있는 능력'입니다. 가치를 파괴하는 가격이면 포기하십시오."
+    ],
+    discussionQuestions:[
+      "이 인수의 시너지는 구체적이며 누가 책임집니까?",
+      "통합(PMI) 계획은 서명 전에 준비되어 있습니까?",
+      "어느 가격을 넘으면 우리는 발을 빼야 합니까?"
+    ],
+    keyExpressions:[
+      "The value is in the integration. (가치는 통합에 있습니다.)",
+      "Let's quantify the synergies. (시너지를 정량화합시다.)",
+      "We should be willing to walk away. (발을 뺄 각오도 해야 합니다.)",
+      "Is this deal accretive or dilutive? (이 딜은 EPS에 가산적입니까, 희석적입니까?)",
+      "Cultural fit can't be an afterthought. (문화적 적합성은 사후 고려가 될 수 없습니다.)"
+    ]
+  },
+  dialogue:{
+    title:"Acquisition Discussion", titleKo:"인수 검토 논의",
+    situation:"인수 대상 기업의 가격과 시너지를 두고 CEO와 전략/재무 책임자가 논의합니다.",
+    roles:["CEO","Corporate Development Head"],
+    lines:[
+      L("CEO","The strategic logic is strong, but is the price justified?","전략적 논리는 강하지만 가격이 정당화됩니까?"),
+      L("Corporate Development Head","Only if we realize the synergies we've modeled.","우리가 모델링한 시너지를 실현해야만 그렇습니다."),
+      L("CEO","Then who owns those synergies after close?","그렇다면 거래 종료 후 그 시너지는 누가 책임집니까?"),
+      L("Corporate Development Head","We'll assign owners and track them from day one.","책임자를 지정하고 첫날부터 추적하겠습니다."),
+      L("CEO","Good. And set a walk-away price we won't cross.","좋습니다. 그리고 넘지 않을 포기 가격을 정합시다."),
+      L("Corporate Development Head","Agreed. Discipline protects us from overpaying.","동의합니다. 규율이 과대 지불을 막아줍니다.")
+    ],
+    expressions:[
+      "Is the price justified? (가격이 정당화됩니까?)",
+      "to realize the synergies (시너지를 실현하다)",
+      "a walk-away price (포기 가격)",
+      "from day one (첫날부터)"
+    ],
+    alternativePhrases:[
+      "Does the math hold up? (계산이 성립합니까?)",
+      "Let's set a ceiling. (상한선을 정합시다.)"
+    ],
+    speakingPractice:[
+      "The strategic logic is strong, but is the price justified?",
+      "We'll assign synergy owners and track them from day one.",
+      "Let's set a walk-away price we won't cross."
+    ]
+  },
+  quiz:[
+    Q("'due diligence'의 의미는?",["사후 점검","(인수 전) 실사·정밀조사","연말 결산","법적 소송"],1,"due diligence = 인수 전 정밀 실사."),
+    Q("기사에서 M&A 가치의 대부분이 결정된다고 한 단계는?",["계약 서명","통합(integration)","공시","주총"],1,"가치는 signing이 아니라 integration에서 결정."),
+    Q("'accretive'(딜)의 뜻은?",["EPS를 높이는","EPS를 낮추는","현금을 소진하는","부채를 늘리는"],0,"accretive = 주당이익(EPS)을 높이는. 반대는 dilutive.")
+  ]
+});
+
+/* ===== Day 14 — Digital Transformation ===== */
+DAYS.push({
+  topic:"Digital Transformation", topicKo:"디지털 전환",
+  brief:"디지털 전환은 기술 도입이 아니라 비즈니스 모델과 일하는 방식의 재설계입니다. 데이터를 자산으로 다루는 조직이 다음 10년을 이깁니다.",
+  chips:["Business model","Data","Customer experience","Operating model"],
+  article:{
+    title:"Digital Transformation Shifts From IT Projects to Business Reinvention",
+    source:"Sample Tech Review (학습용 재구성)", url:"https://example.com/digital-transformation",
+    englishSummary:[
+      "Digital transformation is moving from IT projects to business reinvention.",
+      "Leaders treat data as a strategic asset, not exhaust.",
+      "Customer experience is the clearest source of digital advantage.",
+      "Operating models must change for technology to deliver value.",
+      "Transformation is continuous, not a one-time program."
+    ],
+    koreanSummary:"디지털 전환은 IT 프로젝트에서 비즈니스 재창조로 이동하고 있습니다. 리더들은 데이터를 부산물이 아니라 전략 자산으로 다룹니다. 고객 경험은 디지털 우위의 가장 명확한 원천이며, 기술이 가치를 내려면 운영 모델이 바뀌어야 합니다. 전환은 일회성 프로그램이 아니라 지속적 과정입니다.",
+    keySentences:[
+      S("Transformation is moving from IT projects to business reinvention.","전환이 IT 프로젝트에서 비즈니스 재창조로 이동하고 있다.","reinvention = 재창조."),
+      S("Leaders treat data as a strategic asset, not exhaust.","리더는 데이터를 부산물이 아니라 전략 자산으로 다룬다.","exhaust = 부산물/배출물."),
+      S("Customer experience is the clearest digital advantage.","고객 경험이 가장 명확한 디지털 우위다.","CX = customer experience."),
+      S("The operating model must change for tech to pay off.","기술이 성과를 내려면 운영 모델이 바뀌어야 한다.","operating model = 운영 모델."),
+      S("Transformation is continuous, not a one-time program.","전환은 일회성이 아니라 지속적이다.","continuous = 지속적인.")
+    ],
+    vocabulary:[
+      V("transformation","전환·변혁","Lead the transformation."),
+      V("operating model","운영 모델","Redesign the operating model."),
+      V("data asset","데이터 자산","Treat data as an asset."),
+      V("customer experience","고객 경험(CX)","CX drives loyalty."),
+      V("scalable","확장 가능한","Build scalable platforms."),
+      V("legacy system","레거시 시스템","Legacy systems slow us down."),
+      V("reinvention","재창조","Digital enables reinvention."),
+      V("agile","애자일·민첩한","Adopt agile ways of working."),
+      V("end-to-end","엔드투엔드","Redesign the end-to-end journey."),
+      V("pay off","성과를 내다","The investment will pay off.")
+    ],
+    executiveInsights:[
+      "디지털 전환은 IT 부서의 과제가 아니라 CEO의 비즈니스 모델 과제입니다. 기술이 아니라 결과로 정의하십시오.",
+      "데이터를 자산으로 회계 처리하듯 관리하십시오. 수집·품질·활용의 거버넌스가 곧 경쟁력입니다.",
+      "운영 모델(일하는 방식)을 바꾸지 않으면 어떤 기술도 ROI를 내지 못합니다."
+    ],
+    discussionQuestions:[
+      "우리의 디지털 전환은 'IT 프로젝트'입니까, '비즈니스 재설계'입니까?",
+      "우리는 데이터를 전략 자산으로 관리하고 있습니까?",
+      "기술 투자 ROI를 막는 운영 모델상의 병목은 무엇입니까?"
+    ],
+    keyExpressions:[
+      "This is business reinvention, not an IT project. (이건 IT 프로젝트가 아니라 비즈니스 재창조입니다.)",
+      "Let's treat data as a strategic asset. (데이터를 전략 자산으로 다룹시다.)",
+      "Customer experience is our advantage. (고객 경험이 우리의 우위입니다.)",
+      "The operating model has to change. (운영 모델이 바뀌어야 합니다.)",
+      "Transformation is continuous. (전환은 지속적입니다.)"
+    ]
+  },
+  dialogue:{
+    title:"Transformation Steering Meeting", titleKo:"디지털 전환 운영위원회",
+    situation:"디지털 전환의 성과 정체 원인을 두고 CEO와 CIO가 방향을 재설정합니다.",
+    roles:["CEO","CIO"],
+    lines:[
+      L("CIO","We've deployed the platforms, but adoption is lagging.","플랫폼은 도입했지만 활용이 더디게 따라옵니다."),
+      L("CEO","Then we've bought technology without changing how we work.","그렇다면 일하는 방식은 그대로 둔 채 기술만 산 셈입니다."),
+      L("CIO","Exactly. We need to redesign the operating model around it.","바로 그렇습니다. 그에 맞춰 운영 모델을 재설계해야 합니다."),
+      L("CEO","Let's lead with the customer journey, not the system.","시스템이 아니라 고객 여정을 중심으로 이끕시다."),
+      L("CIO","And treat our data as a strategic asset across functions.","그리고 데이터를 전 기능에 걸친 전략 자산으로 다루겠습니다."),
+      L("CEO","Right. This is continuous reinvention, not a one-off project.","맞습니다. 이건 일회성 프로젝트가 아니라 지속적 재창조입니다.")
+    ],
+    expressions:[
+      "Adoption is lagging. (활용이 더디게 따라옵니다.)",
+      "to redesign the operating model (운영 모델을 재설계하다)",
+      "lead with the customer journey (고객 여정을 중심으로 이끌다)",
+      "a one-off project (일회성 프로젝트)"
+    ],
+    alternativePhrases:[
+      "Usage isn't where it should be. (활용도가 기대에 못 미칩니다.)",
+      "Let's put the customer at the center. (고객을 중심에 둡시다.)"
+    ],
+    speakingPractice:[
+      "We've deployed the platforms, but adoption is lagging.",
+      "We need to redesign the operating model around it.",
+      "This is continuous reinvention, not a one-off project."
+    ]
+  },
+  quiz:[
+    Q("기사에서 디지털 전환이 이동한다고 한 방향은?",["비즈니스 재창조 → IT 프로젝트","IT 프로젝트 → 비즈니스 재창조","마케팅 → IT","재무 → 운영"],1,"IT 프로젝트에서 business reinvention으로 이동."),
+    Q("\"treat data as a strategic asset\"의 함의는?",["데이터를 폐기하라","데이터를 자산처럼 관리·활용하라","데이터를 외주화하라","데이터를 숨겨라"],1,"데이터를 전략 자산으로 다루라는 의미."),
+    Q("기술 ROI를 내기 위해 함께 바꿔야 한다고 강조한 것은?",["광고 예산","운영 모델(일하는 방식)","사옥","로고"],1,"operating model을 바꿔야 기술이 성과를 냄.")
+  ]
+});
+
+/* ===================== App State & Storage ===================== */
+const LS = {
+  get(k,d){ try{ const v=localStorage.getItem("geet_"+k); return v==null?d:JSON.parse(v);}catch(e){return d;} },
+  set(k,v){ try{ localStorage.setItem("geet_"+k, JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem("geet_"+k);}catch(e){} }
+};
+const $ = (s,el=document)=>el.querySelector(s);
+const $$ = (s,el=document)=>Array.from(el.querySelectorAll(s));
+const esc = s => String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const state = {
+  dayOffset: 0,                 // 0 = 오늘
+  settings: LS.get("settings",{rss:"",articleApi:"",aiEndpoint:"",aiModel:"gpt-4o-mini",aiKey:"",updateTime:"06:00",dark:false,fontSize:16,hideKo:false}),
+  lang: LS.get("lang","ko"),     // 튜터 설명 언어
+  favorites: LS.get("favorites",[]),
+  done: {},                      // 날짜키별 완료 단계
+  externalArticle: null
+};
+
+/* 날짜 기반 자동 콘텐츠 선택: dayIndex = 일련일수 % 데이터개수 */
+function baseDayNumber(){ return Math.floor((Date.now() - new Date().getTimezoneOffset()*60000)/86400000); }
+function currentIndex(){
+  const n = baseDayNumber() + state.dayOffset;
+  const len = DAYS.length;
+  return ((n % len)+len)%len;
 }
-window.addEventListener('resize', fitDeck);
-fitDeck();
-updateProgress();
+function currentDate(){ const d=new Date(); d.setDate(d.getDate()+state.dayOffset); return d; }
+function dateKey(){ return currentDate().toISOString().slice(0,10); }
+function fmtDate(d){
+  const days=["일","월","화","수","목","금","토"];
+  return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,"0")}.${String(d.getDate()).padStart(2,"0")} (${days[d.getDay()]})`;
+}
+function curDay(){
+  const day = JSON.parse(JSON.stringify(DAYS[currentIndex()]));
+  if(state.externalArticle && state.dayOffset===0){ Object.assign(day.article, state.externalArticle); }
+  return day;
+}
+
+/* 완료 상태 */
+function loadDone(){ state.done = LS.get("done_"+dateKey(), {}); }
+function saveDone(){ LS.set("done_"+dateKey(), state.done); }
+function markDone(stepId){ if(!state.done[stepId]){ state.done[stepId]=true; saveDone(); renderSteps(); renderProgress(); } }
+
+/* ===================== Steps ===================== */
+const STEPS = [
+  {id:"s1", label:"오늘의 브리핑", target:"sec-brief"},
+  {id:"s2", label:"기사 읽기", target:"sec-read"},
+  {id:"s3", label:"핵심 표현", target:"anchor-expr"},
+  {id:"s4", label:"듣기 훈련", target:"sec-listen"},
+  {id:"s5", label:"비즈니스 대화", target:"sec-dialogue"},
+  {id:"s6", label:"말하기 연습", target:"sec-speak"},
+  {id:"s7", label:"AI 튜터 Q&A", target:"__tutor"},
+  {id:"s8", label:"오늘의 마무리", target:"sec-wrap"}
+];
+function renderSteps(){
+  const wrap=$("#steps"); wrap.innerHTML="";
+  STEPS.forEach((st,i)=>{
+    const b=document.createElement("button");
+    b.className="step"+(state.done[st.id]?" done":"");
+    b.setAttribute("aria-label",st.label);
+    b.innerHTML=`<span class="n">${state.done[st.id]?"✓":(i+1)}</span><span class="lbl">${st.label}</span>${state.done[st.id]?'<span class="chk">완료</span>':""}`;
+    b.addEventListener("click",()=>{
+      $$(".step").forEach(x=>x.classList.remove("active")); b.classList.add("active");
+      if(st.target==="__tutor"){ openTutor(); }
+      else{ const el=document.getElementById(st.target); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); }
+      markDone(st.id);
+    });
+    wrap.appendChild(b);
+  });
+}
+function renderProgress(){
+  const total=STEPS.length, done=STEPS.filter(s=>state.done[s.id]).length;
+  const pct=Math.round(done/total*100);
+  $("#topProgBar").style.width=pct+"%"; $("#topProgPct").textContent=pct+"%";
+  $("#lpProg").textContent=`${pct}% (${done}/${total})`;
+}
+
+/* ===================== Render content ===================== */
+function koClass(){ return state.settings.hideKo?'style="display:none"':''; }
+
+function renderAll(){
+  loadDone();
+  const d=curDay(), date=currentDate();
+  // left panel + top
+  $("#topDate").textContent=fmtDate(date);
+  $("#lpTopic").textContent=d.topicKo||d.topic;
+  $("#lpDate").textContent=fmtDate(date);
+  $("#lpTopic2").textContent=d.topic;
+  $("#lpArticle").textContent=truncate(d.article.title,22);
+  $("#lpDialogue").textContent=d.dialogue.titleKo||d.dialogue.title;
+  $("#btnToday").classList.toggle("on",state.dayOffset===0);
+
+  renderMobileMeta(d,date);
+  renderBrief(d,date);
+  renderArticle(d);
+  renderListen(d);
+  renderDialogue(d);
+  renderSpeak(d);
+  renderReview(d);
+  renderWrap(d);
+  renderSteps();
+  renderProgress();
+  renderQuickQ();
+  applyKoVisibility();
+}
+function truncate(s,n){ s=String(s||""); return s.length>n?s.slice(0,n-1)+"…":s; }
+
+function renderMobileMeta(d,date){
+  $("#mobileMeta").innerHTML=`<div class="cb">
+    <div class="kicker">오늘의 학습 · ${esc(fmtDate(date))}</div>
+    <div style="font-size:18px;font-weight:800;color:var(--ink);margin:4px 0">${esc(d.topicKo||d.topic)}</div>
+    <div class="muted" style="font-size:13px">📰 ${esc(truncate(d.article.title,46))}</div>
+    <div class="muted" style="font-size:13px">💼 ${esc(d.dialogue.titleKo||d.dialogue.title)} · ⏱ 약 12–15분</div>
+  </div>`;
+}
+
+function renderBrief(d,date){
+  $("#briefDate").textContent=fmtDate(date)+" · 약 12–15분 학습";
+  $("#briefTopic").textContent=d.topic+(d.topicKo?" · "+d.topicKo:"");
+  $("#briefText").innerHTML=`<p style="margin:.4em 0 0">${esc(d.brief)}</p>`;
+  $("#briefChips").innerHTML=(d.chips||[]).map(c=>`<span class="chip">${esc(c)}</span>`).join("");
+}
+
+function speakBtn(text,label){
+  return `<button class="minibtn" data-speak="${esc(text)}" aria-label="${esc(label||"문장 듣기")}">🔊 듣기</button>`;
+}
+
+function renderArticle(d){
+  const a=d.article;
+  let h=`<div class="metar">
+    <span class="tag">${esc(d.topic)}</span>
+    <span>📌 출처: ${esc(a.source||"—")}</span>
+    ${a.url?`<a href="${esc(a.url)}" target="_blank" rel="noopener">🔗 원문 링크</a>`:""}
+  </div>
+  <h2 style="font-size:21px;color:var(--ink);margin:.2em 0 .5em;line-height:1.35">${esc(a.title)}</h2>
+
+  <div class="blocktitle">📝 English Summary (5문장 이내)</div>
+  <ul class="clean">${(a.englishSummary||[]).map(s=>`<li>${esc(s)}</li>`).join("")}</ul>
+  <div style="margin-top:10px">${speakBtn((a.englishSummary||[]).join(" "),"기사 요약 전체 듣기")}</div>
+
+  <div class="blocktitle">🇰🇷 한국어 핵심 요약</div>
+  <div class="kobox ko-text">${esc(a.koreanSummary)}</div>
+
+  <div class="blocktitle">⭐ 주요 영어 문장 5개 (문장별 해석)</div>`;
+  (a.keySentences||[]).forEach(s=>{
+    h+=`<div class="sent">
+      <div class="en">${esc(s.en)}</div>
+      <div class="ko ko-text" ${koClass()}>${esc(s.ko)}</div>
+      ${s.note?`<div class="note">💡 ${esc(s.note)}</div>`:""}
+      <div class="row">${speakBtn(s.en)}<button class="minibtn" data-fav="${esc(s.en)}" aria-label="즐겨찾기 저장">☆ 저장</button></div>
+    </div>`;
+  });
+  h+=`<div class="blocktitle">📚 핵심 어휘 10개</div><div class="vgrid">`;
+  (a.vocabulary||[]).forEach(v=>{
+    const on=state.favorites.includes(v.word)?"on":"";
+    h+=`<div class="vcard">
+      <div class="w">${esc(v.word)} <button class="star ${on}" data-fav="${esc(v.word+" — "+v.meaning)}" aria-label="${esc(v.word)} 즐겨찾기">★</button></div>
+      <div class="m ko-text" ${koClass()}>${esc(v.meaning)}</div>
+      <div class="ex">e.g. ${esc(v.example)}</div>
+    </div>`;
+  });
+  h+=`</div>
+  <div class="blocktitle">💼 경영층 비즈니스 시사점 3개</div>`;
+  (a.executiveInsights||[]).forEach((s,i)=>{ h+=`<div class="insight"><div class="num">${i+1}</div><div>${esc(s)}</div></div>`; });
+
+  h+=`<div class="blocktitle">💬 토론 질문 3개</div><ul class="clean">${(a.discussionQuestions||[]).map(q=>`<li>${esc(q)}</li>`).join("")}</ul>`;
+
+  h+=`<div class="blocktitle" id="anchor-expr" style="scroll-margin-top:84px">🗝️ 오늘의 핵심 표현 5개</div>`;
+  (a.keyExpressions||[]).forEach(ex=>{
+    const en=ex.split("(")[0].trim();
+    h+=`<div class="exprow"><div class="t"><b>${esc(en)}</b><small class="ko-text" ${koClass()}>${esc(ex.replace(en,"").replace(/^[\s(]+|[)\s]+$/g,""))}</small></div>
+      <div class="a">${speakBtn(en)}<button class="minibtn" data-fav="${esc(ex)}" aria-label="표현 저장">☆</button></div></div>`;
+  });
+  h+=`<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn ghost" id="btnCopyExpr">📋 오늘 핵심 표현 복사</button>
+    <button class="btn dark" data-go="sec-listen">다음: 듣기 훈련 →</button>
+  </div>`;
+  $("#articleBody").innerHTML=h;
+}
+
+/* ===================== Listening ===================== */
+const speech = {
+  synth: window.speechSynthesis||null,
+  voices: [], voice:null, rate:1.0, queue:[], qi:0, repeat:false, current:null
+};
+function loadVoices(){
+  if(!speech.synth) return;
+  speech.voices=speech.synth.getVoices()||[];
+  const sel=$("#voiceSel"); if(!sel) return;
+  const en=speech.voices.filter(v=>/en[-_]/i.test(v.lang));
+  const list=en.length?en.concat(speech.voices.filter(v=>!/en[-_]/i.test(v.lang))):speech.voices;
+  sel.innerHTML=list.map((v,i)=>`<option value="${speech.voices.indexOf(v)}">${esc(v.name)} (${esc(v.lang)})</option>`).join("");
+  if(!speech.voice && en.length){ speech.voice=en[0]; sel.value=speech.voices.indexOf(en[0]); }
+}
+function speakText(text,onend){
+  if(!speech.synth){ toast("이 브라우저는 음성 재생을 지원하지 않습니다."); return; }
+  speech.synth.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.rate=speech.rate; u.lang="en-US";
+  if(speech.voice) u.voice=speech.voice;
+  u.onend=()=>{ if(onend) onend(); };
+  speech.current=u; speech.synth.speak(u);
+}
+function speakQueue(arr,repeat){
+  if(!speech.synth){ toast("이 브라우저는 음성 재생을 지원하지 않습니다."); return; }
+  speech.queue=arr.slice(); speech.qi=0; speech.repeat=!!repeat;
+  const next=()=>{
+    if(speech.qi>=speech.queue.length){
+      if(speech.repeat){ speech.qi=0; } else return;
+    }
+    speakText(speech.queue[speech.qi++], next);
+  };
+  next();
+}
+function stopSpeak(){ if(speech.synth){ speech.repeat=false; speech.queue=[]; speech.synth.cancel(); } }
+function pauseSpeak(){ if(speech.synth){ speech.synth.paused?speech.synth.resume():speech.synth.pause(); } }
+
+function renderListen(d){
+  if(!speech.synth){
+    $("#listenBody").innerHTML=`<div class="note">⚠️ 이 브라우저는 음성 재생(speechSynthesis)을 지원하지 않습니다. 최신 Chrome/Edge/Safari를 권장합니다.</div>`;
+    return;
+  }
+  const a=d.article, dl=d.dialogue;
+  let h=`<div class="toolbar">
+    <div class="grp"><span class="muted" style="font-size:12px">속도</span>
+      <div class="seg" id="rateSeg" role="group" aria-label="재생 속도">
+        <button data-rate="0.8">0.8x</button><button data-rate="1" class="on">1.0x</button><button data-rate="1.2">1.2x</button>
+      </div></div>
+    <div class="grp"><span class="muted" style="font-size:12px">음성</span><select id="voiceSel" aria-label="음성 선택"></select></div>
+    <div class="grp">
+      <button class="minibtn" id="btnPause" aria-label="일시정지/재개">⏯ 일시정지</button>
+      <button class="minibtn" id="btnStop" aria-label="정지">⏹ 정지</button>
+    </div>
+  </div>
+
+  <div class="blocktitle">🎧 기사 요약 전체 듣기</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+    <button class="btn" data-speakall='summary' aria-label="요약 전체 재생">▶ 전체 재생</button>
+    <button class="btn ghost" data-repeatall='summary' aria-label="요약 반복 듣기">🔁 반복 듣기</button>
+  </div>
+
+  <div class="blocktitle">⭐ 핵심 문장 개별 듣기</div>`;
+  (a.keySentences||[]).forEach(s=>{
+    h+=`<div class="sent"><div class="en">${esc(s.en)}</div>
+      <div class="ko ko-text" ${koClass()}>${esc(s.ko)}</div>
+      <div class="row">${speakBtn(s.en)}<button class="minibtn" data-repeat1="${esc(s.en)}" aria-label="이 문장 반복 듣기">🔁 반복</button></div></div>`;
+  });
+  h+=`<div class="blocktitle">💼 비즈니스 대화 듣기</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+      <button class="btn" data-speakall='dialogue' aria-label="대화 전체 재생">▶ 대화 전체 재생</button>
+      <button class="btn ghost" data-repeatall='dialogue' aria-label="대화 반복 듣기">🔁 반복 듣기</button>
+    </div>`;
+  (dl.lines||[]).forEach(l=>{
+    h+=`<div class="sent"><div class="en"><b>${esc(l.speaker)}:</b> ${esc(l.en)}</div>
+      <div class="ko ko-text" ${koClass()}>${esc(l.ko)}</div>
+      <div class="row">${speakBtn(l.en)}</div></div>`;
+  });
+  $("#listenBody").innerHTML=h;
+  loadVoices();
+  $("#rateSeg").addEventListener("click",e=>{ const b=e.target.closest("button[data-rate]"); if(!b)return;
+    $$("#rateSeg button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); speech.rate=parseFloat(b.dataset.rate); });
+  $("#voiceSel").addEventListener("change",e=>{ speech.voice=speech.voices[+e.target.value]||null; });
+  $("#btnPause").addEventListener("click",pauseSpeak);
+  $("#btnStop").addEventListener("click",stopSpeak);
+}
+
+/* ===================== Dialogue ===================== */
+const AVCOL=["#3a5bd9","#5b4bd6","#0f9d76","#b7791f"];
+function renderDialogue(d){
+  const dl=d.dialogue;
+  $("#dlgTitle").textContent=(dl.titleKo||dl.title);
+  let h=`<div class="kobox" style="margin-bottom:14px"><b>상황</b> · ${esc(dl.situation)}<br>
+    <span class="muted" style="font-size:13px">등장인물: ${(dl.roles||[]).map(esc).join(" · ")}</span></div>`;
+  const spk={};
+  (dl.lines||[]).forEach(l=>{
+    if(spk[l.speaker]===undefined) spk[l.speaker]=Object.keys(spk).length;
+    const ci=spk[l.speaker]%AVCOL.length;
+    h+=`<div class="line"><div class="av" style="background:${AVCOL[ci]}">${esc(l.speaker.slice(0,2).toUpperCase())}</div>
+      <div class="body"><div class="sp">${esc(l.speaker)}</div>
+        <div class="en">${esc(l.en)}</div>
+        <div class="ko ko-text" ${koClass()}>${esc(l.ko)}</div>
+        <div class="mini row" style="display:flex;gap:6px">${speakBtn(l.en)}</div>
+      </div></div>`;
+  });
+  h+=`<div class="blocktitle">🗝️ 핵심 표현</div><ul class="clean">${(dl.expressions||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+  if(dl.alternativePhrases&&dl.alternativePhrases.length)
+    h+=`<div class="blocktitle">🔁 대체 표현</div><ul class="clean">${dl.alternativePhrases.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+  h+=`<div class="blocktitle">🎙️ 따라 말할 문장</div>`;
+  (dl.speakingPractice||[]).forEach(s=>{
+    h+=`<div class="exprow"><div class="t"><b>${esc(s)}</b></div><div class="a">${speakBtn(s)}<button class="btn" style="padding:6px 12px" data-go="sec-speak" aria-label="역할극 연습으로 이동">🎤 연습</button></div></div>`;
+  });
+  $("#dialogueBody").innerHTML=h;
+}
+
+/* ===================== Speaking (role play) ===================== */
+const ROLES=["CEO","CFO","사업부장","해외법인장","프로젝트 리더","고객사 임원"];
+const SITS=["협상","보고","질의응답","리스크 설명","전략 논의","회의 마무리"];
+const speakState={ idx:0 };
+function renderSpeak(d){
+  const dl=d.dialogue;
+  const lines=(dl.speakingPractice&&dl.speakingPractice.length?dl.speakingPractice:(dl.lines||[]).map(l=>l.en));
+  const recSupported = !!(window.SpeechRecognition||window.webkitSpeechRecognition);
+  let h=`<div class="fields">
+    <div class="field"><label>오늘의 역할</label><select id="roleSel">${ROLES.map(r=>`<option>${esc(r)}</option>`).join("")}</select></div>
+    <div class="field"><label>대화 상황</label><select id="sitSel">${SITS.map(s=>`<option>${esc(s)}</option>`).join("")}</select></div>
+  </div>
+  <div class="prompt"><div class="muted" style="font-size:12px;font-weight:700">따라 말하기 (${speakState.idx+1}/${lines.length})</div>
+    <div class="en" id="spkPrompt">${esc(lines[speakState.idx])}</div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+    <button class="btn ghost" id="spkListen" aria-label="모범 문장 듣기">🔊 듣기</button>
+    <button class="btn ${recSupported?'':'ghost'}" id="spkMic" aria-label="음성으로 따라 말하기">🎤 ${recSupported?'말하기 시작':'음성 미지원 — 텍스트 입력'}</button>
+    <button class="minibtn" id="spkPrev" aria-label="이전 문장">‹ 이전</button>
+    <button class="minibtn" id="spkNext" aria-label="다음 문장">다음 ›</button>
+  </div>
+  <div class="speakarea"><textarea id="spkInput" placeholder="여기에 따라 말한 내용을 입력하거나 🎤 버튼으로 음성 입력하세요." aria-label="말하기 입력"></textarea></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn" id="spkFeedback" aria-label="AI 피드백 받기">✨ AI 피드백 받기</button>
+    <button class="minibtn" id="spkClear">지우기</button>
+  </div>
+  <div id="spkFb"></div>
+  ${recSupported?"":'<div class="note" style="margin-top:10px">⚠️ 이 브라우저는 음성 인식을 지원하지 않아 텍스트 입력으로 연습합니다. (Chrome 권장)</div>'}`;
+  $("#speakBody").innerHTML=h;
+
+  const setPrompt=()=>{ $("#spkPrompt").textContent=lines[speakState.idx]; $(".prompt .muted").textContent=`따라 말하기 (${speakState.idx+1}/${lines.length})`; };
+  $("#spkPrev").onclick=()=>{ speakState.idx=(speakState.idx-1+lines.length)%lines.length; setPrompt(); };
+  $("#spkNext").onclick=()=>{ speakState.idx=(speakState.idx+1)%lines.length; setPrompt(); markDone("s6"); };
+  $("#spkListen").onclick=()=>speakText(lines[speakState.idx]);
+  $("#spkClear").onclick=()=>{ $("#spkInput").value=""; $("#spkFb").innerHTML=""; };
+  $("#spkFeedback").onclick=()=>{
+    const said=$("#spkInput").value.trim();
+    $("#spkFb").innerHTML=`<div class="fb" style="margin-top:10px">${speakingFeedback(said,lines[speakState.idx],$("#roleSel").value,$("#sitSel").value)}</div>`;
+    markDone("s6");
+  };
+  $("#spkMic").onclick=()=>startRecognition($("#spkInput"));
+}
+function startRecognition(targetEl){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){ targetEl.focus(); toast("음성 인식 미지원 — 텍스트로 입력하세요."); return; }
+  try{
+    const r=new SR(); r.lang="en-US"; r.interimResults=false; r.maxAlternatives=1;
+    toast("🎤 말씀하세요…");
+    r.onresult=e=>{ targetEl.value=e.results[0][0].transcript; };
+    r.onerror=()=>toast("인식 실패 — 텍스트로 입력해 주세요.");
+    r.start();
+  }catch(e){ toast("음성 인식을 시작할 수 없습니다."); }
+}
+function speakingFeedback(said,model,role,sit){
+  if(!said){ return `<b>💡 먼저 따라 말해보세요.</b><br>모범 문장: <i>${esc(model)}</i><br>역할(${esc(role)})·상황(${esc(sit)})에 맞춰 또박또박 말해 보세요.`; }
+  const sm=said.toLowerCase().replace(/[^a-z ]/g,"").split(/\s+/).filter(Boolean);
+  const mm=model.toLowerCase().replace(/[^a-z ]/g,"").split(/\s+/).filter(Boolean);
+  const overlap=mm.filter(w=>sm.includes(w)).length;
+  const acc=mm.length?Math.round(overlap/mm.length*100):0;
+  let tip="";
+  if(acc>=80) tip="아주 좋습니다. 자연스러운 억양과 속도까지 신경 쓰면 완벽합니다.";
+  else if(acc>=50) tip="핵심은 전달됐습니다. 빠진 단어를 채우고 한 번 더 반복해 보세요.";
+  else tip="모범 문장과 차이가 큽니다. 짧게 끊어 다시 따라 말해 보세요.";
+  const polite=`More polished: "${model}"`;
+  const exec=`Executive tone: "${model.replace(/^(I think|Maybe|I guess)\s*/i,"")}"`;
+  return `<b>✨ AI 피드백</b> (역할 ${esc(role)} · 상황 ${esc(sit)})<br>
+    • 모범 문장 일치도: <b>${acc}%</b><br>
+    • ${esc(tip)}<br>
+    • 더 공손하게: <i>${esc(polite)}</i><br>
+    • 더 임원답게(간결·단정): <i>${esc(exec)}</i><br>
+    • 강한 설득: 핵심을 앞세우고 "Let's…", "I recommend…", "We will…" 같은 단정형으로 시작하세요.`;
+}
+/* ===================== Review: flashcards, favorites, quiz ===================== */
+const flash={ idx:0, flip:false };
+function renderReview(d){
+  const a=d.article;
+  const cards=(a.vocabulary||[]).map(v=>({front:v.word,back:v.meaning+"\n\ne.g. "+v.example}));
+  flash.idx=Math.min(flash.idx,cards.length-1); if(flash.idx<0)flash.idx=0;
+  const c=cards[flash.idx]||{front:"",back:""};
+  let h=`<div class="blocktitle">🃏 핵심 표현 플래시카드 (${flash.idx+1}/${cards.length})</div>
+    <div class="flash ${flash.flip?'flip':''}" id="flashCard">
+      <div class="inner">
+        <div class="face front"><div><div class="big">${esc(c.front)}</div><div class="small">탭하여 뜻 보기</div></div></div>
+        <div class="face back"><div class="small" style="white-space:pre-line;font-size:15px;color:var(--ink)">${esc(c.back)}</div></div>
+      </div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+      <button class="minibtn" id="flPrev">‹ 이전</button>
+      <button class="minibtn" id="flFlip">뒤집기</button>
+      <button class="minibtn" id="flSpeak">🔊 듣기</button>
+      <button class="minibtn" id="flNext">다음 ›</button>
+    </div>
+
+    <div class="blocktitle">⭐ 즐겨찾기 표현 (${state.favorites.length})</div>
+    <div class="savedlist" id="favList"></div>
+
+    <div class="blocktitle">🧩 오늘의 미니 퀴즈</div>
+    <div id="quizBox"></div>`;
+  $("#reviewBody").innerHTML=h;
+  $("#flashCard").onclick=()=>{ flash.flip=!flash.flip; $("#flashCard").classList.toggle("flip"); };
+  $("#flFlip").onclick=()=>{ flash.flip=!flash.flip; $("#flashCard").classList.toggle("flip"); };
+  $("#flPrev").onclick=()=>{ flash.idx=(flash.idx-1+cards.length)%cards.length; flash.flip=false; renderReview(d); };
+  $("#flNext").onclick=()=>{ flash.idx=(flash.idx+1)%cards.length; flash.flip=false; renderReview(d); markDone("s8"); };
+  $("#flSpeak").onclick=()=>speakText(cards[flash.idx].front);
+  renderFav();
+  renderQuiz(d);
+}
+function renderFav(){
+  const box=$("#favList"); if(!box) return;
+  if(!state.favorites.length){ box.innerHTML=`<div class="muted" style="font-size:13px">아직 저장된 표현이 없습니다. 문장·어휘 옆 ☆/★ 버튼으로 저장하세요.</div>`; return; }
+  box.innerHTML=state.favorites.map((f,i)=>`<div class="exprow"><div class="t"><b>${esc(f)}</b></div>
+    <div class="a"><button class="minibtn" data-speak="${esc(f.split('—')[0].split('(')[0].trim())}" aria-label="듣기">🔊</button>
+    <button class="minibtn" data-unfav="${i}" aria-label="삭제">✕</button></div></div>`).join("");
+}
+function renderQuiz(d){
+  const box=$("#quizBox"); if(!box) return;
+  const qs=d.quiz||[];
+  if(!qs.length){ box.innerHTML='<div class="muted">퀴즈가 없습니다.</div>'; return; }
+  box.innerHTML=qs.map((q,qi)=>`<div class="q" data-qi="${qi}">
+    <div class="qq">Q${qi+1}. ${esc(q.q)}</div>
+    ${q.options.map((o,oi)=>`<button class="opt" data-oi="${oi}">${esc(o)}</button>`).join("")}
+    <div class="qexp" style="display:none"></div></div>`).join("");
+  $$("#quizBox .q").forEach(qel=>{
+    const qi=+qel.dataset.qi, q=qs[qi];
+    $$(".opt",qel).forEach(opt=>{
+      opt.addEventListener("click",()=>{
+        if(qel.dataset.answered) return; qel.dataset.answered="1";
+        const oi=+opt.dataset.oi;
+        $$(".opt",qel).forEach((o,i)=>{ if(i===q.answer)o.classList.add("correct"); });
+        if(oi!==q.answer) opt.classList.add("wrong");
+        const exp=$(".qexp",qel); exp.style.display="block";
+        exp.textContent=(oi===q.answer?"✅ 정답! ":"❌ 오답. ")+q.explanation;
+        markDone("s8");
+      });
+    });
+  });
+}
+
+/* ===================== Wrap-up ===================== */
+function renderWrap(d){
+  const a=d.article;
+  const completed=LS.get("completed",{});
+  const isDone=!!completed[dateKey()];
+  let h=`<div class="kobox" style="margin-bottom:14px">
+    <b>📋 오늘의 학습 정리</b><br>
+    • 주제: <b>${esc(d.topicKo||d.topic)}</b><br>
+    • 기사: ${esc(a.title)}<br>
+    • 비즈니스 대화: ${esc(d.dialogue.titleKo||d.dialogue.title)}<br>
+    • 핵심 표현 ${(a.keyExpressions||[]).length}개 · 어휘 ${(a.vocabulary||[]).length}개 학습
+  </div>
+  <div class="blocktitle">🗝️ 오늘 배운 핵심 표현</div>
+  <ul class="clean">${(a.keyExpressions||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0">
+    <button class="btn ghost" id="btnCopyAll">📋 오늘 학습 전체 복사</button>
+    <button class="btn ghost" id="btnSpeakWrap">🔊 핵심 표현 듣기</button>
+  </div>
+  <div class="blocktitle">✅ 오늘 학습 완료</div>
+  <button class="btn block ${isDone?'dark':''}" id="btnComplete">${isDone?'✓ 오늘 학습 완료됨 — 다시 보기 가능':'오늘 학습 완료로 표시하기'}</button>
+  <div class="muted" style="font-size:12.5px;margin-top:10px">학습 기록은 이 브라우저에 자동 저장됩니다. 내일 다시 열면 새로운 주제가 표시됩니다.</div>`;
+  $("#wrapBody").innerHTML=h;
+  $("#btnComplete").onclick=()=>{
+    const c=LS.get("completed",{}); c[dateKey()]=!c[dateKey()]; LS.set("completed",c);
+    if(c[dateKey()]){ STEPS.forEach(s=>state.done[s.id]=true); saveDone(); renderSteps(); renderProgress(); toast("🎉 오늘 학습을 완료했습니다!"); }
+    renderWrap(d);
+  };
+  $("#btnCopyAll").onclick=()=>copyText(wrapPlainText(d),"오늘 학습 내용을 복사했습니다.");
+  $("#btnSpeakWrap").onclick=()=>speakQueue((a.keyExpressions||[]).map(x=>x.split("(")[0]),false);
+}
+function wrapPlainText(d){
+  const a=d.article;
+  return `[Global Executive English Tutor] ${d.topic}\n\n■ Article: ${a.title}\n${(a.englishSummary||[]).join(" ")}\n\n■ Key Expressions\n`+
+    (a.keyExpressions||[]).map(x=>"- "+x).join("\n")+`\n\n■ Vocabulary\n`+
+    (a.vocabulary||[]).map(v=>`- ${v.word}: ${v.meaning}`).join("\n");
+}
+
+/* ===================== AI Tutor ===================== */
+const QUICK=[
+  {t:"이 기사 3줄 요약",k:"summary"},{t:"어려운 문장 설명",k:"explain"},{t:"핵심 표현 복습",k:"express"},
+  {t:"오늘의 퀴즈",k:"quiz"},{t:"말하기 연습 시작",k:"speak"},{t:"내 문장 첨삭",k:"correct"}
+];
+function renderQuickQ(){
+  $("#quickQ").innerHTML=QUICK.map(q=>`<button data-qk="${q.k}">${esc(q.t)}</button>`).join("");
+  $$("#quickQ button").forEach(b=>b.onclick=()=>handleQuick(b.dataset.qk));
+}
+function tutorMode(){ return (state.settings.aiKey && state.settings.aiEndpoint)?"api":"local"; }
+function refreshTutorMode(){
+  const api=tutorMode()==="api";
+  $("#tutorMode").textContent=api?"AI API":"LOCAL";
+  $("#tutorMode").classList.toggle("api",api);
+  $("#tutorSub").textContent=api?"AI API 연결 모드":"규칙 기반 로컬 모드";
+}
+let chatLog=[];
+function addMsg(role,text){
+  chatLog.push({role,text});
+  const c=$("#chat");
+  const div=document.createElement("div");
+  div.className="msg "+(role==="user"?"user":"bot");
+  div.innerHTML=esc(text)+(role!=="user"?`<button class="copy" aria-label="답변 복사">📋 복사</button>`:"");
+  if(role!=="user") div.querySelector(".copy").onclick=()=>copyText(text,"복사했습니다.");
+  c.appendChild(div); c.scrollTop=c.scrollHeight;
+  return div;
+}
+function greet(){
+  $("#chat").innerHTML=""; chatLog=[];
+  addMsg("bot", state.lang==="ko"
+    ? "안녕하세요. 글로벌 비즈니스 영어 튜터입니다. 오늘 기사와 대화에 대해 무엇이든 물어보세요.\n예) \"이 문장 해석해줘\", \"퀴즈 내줘\", \"내 문장 첨삭해줘\""
+    : "Hello. I'm your global business English tutor. Ask me anything about today's article or dialogue.\nTry: \"Explain this sentence\", \"Give me a quiz\", \"Polish my sentence\".");
+}
+function handleQuick(k){
+  const map={summary:"이 기사 3줄로 요약해줘",explain:"가장 어려운 문장 하나 설명해줘",express:"오늘 핵심 표현 복습시켜줘",quiz:"퀴즈 내줘",speak:"말하기 연습하자",correct:"내 문장 첨삭해줘"};
+  $("#chatInput").value=map[k]||""; sendChat();
+}
+function sendChat(){
+  const inp=$("#chatInput"); const text=inp.value.trim(); if(!text) return;
+  addMsg("user",text); inp.value=""; markDone("s7");
+  if(tutorMode()==="api"){ askAPI(text); }
+  else { const loading=addMsg("bot","…"); setTimeout(()=>{ loading.remove(); chatLog.pop(); addMsg("bot",localTutor(text)); },180); }
+}
+function localTutor(q){
+  const d=curDay(), a=d.article, dl=d.dialogue, ko=state.lang==="ko";
+  const t=q.toLowerCase();
+  const has=(...ws)=>ws.some(w=>q.includes(w)||t.includes(w));
+  // 요약
+  if(has("요약","summary","3줄","세 줄")){
+    return (ko?"📝 오늘 기사 요약\n":"📝 Summary\n")+(a.englishSummary||[]).slice(0,3).map((s,i)=>`${i+1}. ${s}`).join("\n")+`\n\n🇰🇷 ${a.koreanSummary}`;
+  }
+  // 퀴즈
+  if(has("퀴즈","quiz","문제")){
+    const qz=(d.quiz||[])[Math.floor(Math.random()*(d.quiz||[1]).length)];
+    if(qz){ state._lastQuiz=qz; return (ko?"🧩 미니 퀴즈\n":"🧩 Quiz\n")+qz.q+"\n"+qz.options.map((o,i)=>`${["A","B","C","D"][i]}. ${o}`).join("\n")+(ko?"\n\n정답이 궁금하면 '정답'이라고 입력하세요.":"\n\nType 'answer' to reveal."); }
+  }
+  if(has("정답","answer")){
+    const qz=state._lastQuiz||(d.quiz||[])[0]; if(qz) return `✅ ${["A","B","C","D"][qz.answer]}. ${qz.options[qz.answer]}\n💡 ${qz.explanation}`;
+  }
+  // 핵심 표현
+  if(has("핵심 표현","표현","express","phrase","복습")){
+    return (ko?"🗝️ 오늘의 핵심 표현\n":"🗝️ Key expressions\n")+(a.keyExpressions||[]).map(x=>"• "+x).join("\n");
+  }
+  // 해석/설명
+  if(has("해석","번역","무슨 뜻","뜻","translate","explain","설명")){
+    const s=(a.keySentences||[])[0];
+    return (ko?"🔍 문장 해석 예시\n":"🔍 Sentence breakdown\n")+`EN: ${s.en}\nKO: ${s.ko}\n💡 ${s.note||""}\n\n`+(ko?"해석하고 싶은 영어 문장을 붙여넣어 주세요. 핵심 의미·배경·비즈니스 시사점까지 풀어드립니다.":"Paste any English sentence and I'll explain meaning, context, and business implication.");
+  }
+  // 말하기
+  if(has("말하기","speak","연습","roleplay","역할")){
+    return (ko?"🎙️ 말하기 연습\n아래 문장을 따라 말해보세요. 끝나면 입력해 주세요. 더 임원다운 표현으로 다듬어 드립니다.\n\n":"🎙️ Speaking practice\nRepeat this line, then type it back:\n\n")+`"${(dl.speakingPractice||[dl.lines[0].en])[0]}"`;
+  }
+  // 첨삭/교정
+  if(has("첨삭","교정","고쳐","correct","polish","다듬")){
+    const m=q.replace(/.*?(첨삭|교정|고쳐|correct|polish|다듬어[줘라]?|해줘)/,"").trim();
+    if(m.length>3){
+      return (ko?"✍️ 문장 첨삭\n":"✍️ Polished\n")+`• Original: ${m}\n• Polished: ${polishSentence(m)}\n• `+(ko?"이유: 군더더기를 줄이고 단정적·정중한 임원 어조로 다듬었습니다.":"Why: trimmed filler and used a crisp, courteous executive tone.");
+    }
+    return ko?"✍️ 첨삭할 영어 문장을 함께 적어주세요. 예) \"첨삭해줘: I think maybe we should to discuss the price.\"":"✍️ Add the sentence to correct, e.g. \"polish: I think maybe we should to discuss the price.\"";
+  }
+  // 쉬운 표현
+  if(has("쉬운","쉽게","easy","simpler")){
+    const s=(a.keySentences||[])[0];
+    return (ko?"🟢 더 쉬운 표현\n":"🟢 Simpler\n")+`${s.en}\n→ ${simplify(s.en)}`;
+  }
+  // 인사/기타
+  if(has("안녕","hello","hi","고마")) return ko?"안녕하세요! 오늘도 15분 집중해볼까요? '요약', '퀴즈', '핵심 표현', '첨삭' 중 무엇을 도와드릴까요?":"Hello! Ready for today's 15 minutes? Try 'summary', 'quiz', 'key expressions', or 'polish'.";
+  // 영어 문장이 들어온 경우 → 첨삭 제안
+  if(/[a-zA-Z]{3,}.*[a-zA-Z]{3,}/.test(q) && q.split(" ").length>=3){
+    return (ko?"✍️ 입력하신 문장을 비즈니스 영어로 다듬었습니다.\n":"✍️ Polished business English:\n")+`• Original: ${q}\n• Polished: ${polishSentence(q)}\n• Executive tone: ${execTone(q)}`;
+  }
+  return ko
+    ? "이렇게 물어보실 수 있어요:\n• \"이 기사 요약해줘\"\n• \"핵심 표현 알려줘\"\n• \"퀴즈 내줘\"\n• \"첨삭해줘: (영어 문장)\"\n• \"말하기 연습하자\"\n\n더 똑똑한 답변을 원하시면 설정(⚙️)에서 AI API Key를 연결해 주세요."
+    : "Try:\n• \"Summarize the article\"\n• \"Show key expressions\"\n• \"Give me a quiz\"\n• \"Polish: (your sentence)\"\n• \"Let's practice speaking\"\n\nConnect an AI API key in Settings (⚙️) for richer answers.";
+}
+function polishSentence(s){
+  return s.replace(/\bi think maybe\b/gi,"I'd suggest").replace(/\bmaybe\b/gi,"perhaps").replace(/\bshould to\b/gi,"should")
+    .replace(/\bwanna\b/gi,"would like to").replace(/\bgonna\b/gi,"going to").replace(/\bvery very\b/gi,"highly")
+    .replace(/\s+/g," ").replace(/^([a-z])/,(m,c)=>c.toUpperCase()).replace(/([^.?!])$/,"$1.");
+}
+function execTone(s){ return polishSentence(s).replace(/^(I think|I guess|Maybe|Perhaps)\s*/i,"").replace(/^([a-z])/,(m,c)=>c.toUpperCase()); }
+function simplify(s){ return s.replace(/outweigh/gi,"matter more than").replace(/mitigate/gi,"reduce").replace(/prerequisite/gi,"must-have").replace(/leverage/gi,"use"); }
+
+async function askAPI(text){
+  const loading=addMsg("bot","🤖 …");
+  const sys="당신은 대기업 경영층을 위한 글로벌 비즈니스 영어 튜터입니다. 사용자의 영어 수준을 존중하면서, 비즈니스 맥락에 맞는 품격 있고 실용적인 영어 표현을 가르칩니다. 답변은 필요에 따라 한국어와 영어를 함께 사용합니다. 사용자가 문장을 입력하면 자연스러운 글로벌 비즈니스 영어로 다듬고, 왜 그렇게 표현하는지 간단히 설명합니다. 사용자가 기사에 대해 질문하면 핵심 의미, 배경, 비즈니스 시사점을 함께 설명합니다."+(state.lang==="en"?" Respond primarily in English.":"");
+  const d=curDay();
+  const ctx=`[오늘 기사] ${d.article.title}\n${(d.article.englishSummary||[]).join(" ")}\n[핵심표현] ${(d.article.keyExpressions||[]).join(" / ")}`;
+  try{
+    const res=await fetch(state.settings.aiEndpoint,{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+state.settings.aiKey},
+      body:JSON.stringify({
+        model:state.settings.aiModel||"gpt-4o-mini",
+        messages:[{role:"system",content:sys+"\n\n"+ctx}].concat(chatLog.filter(m=>m.text!=="🤖 …").slice(-8).map(m=>({role:m.role==="user"?"user":"assistant",content:m.text}))),
+        temperature:0.5
+      })
+    });
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    const data=await res.json();
+    const answer=data.choices?.[0]?.message?.content || data.content?.[0]?.text || "(응답을 해석할 수 없습니다.)";
+    loading.remove(); chatLog.pop(); addMsg("bot",answer.trim());
+  }catch(err){
+    loading.remove(); chatLog.pop();
+    addMsg("bot","⚠️ AI API 연결에 실패했습니다 ("+err.message+"). CORS 정책 또는 키/Endpoint를 확인해 주세요. 로컬 모드로 답변합니다.\n\n"+localTutor(text));
+  }
+}
+
+/* ===================== External data (RSS / Article API) ===================== */
+async function reloadExternal(silent){
+  const s=state.settings, msg=$("#connMsg");
+  if(!s.articleApi && !s.rss){ if(msg)msg.textContent="외부 URL이 설정되지 않아 기본 샘플 콘텐츠를 사용합니다."; return; }
+  if(msg)msg.textContent="외부 데이터를 불러오는 중…";
+  try{
+    if(s.articleApi){
+      const r=await fetch(s.articleApi); if(!r.ok) throw new Error("API HTTP "+r.status);
+      const j=await r.json();
+      state.externalArticle={
+        title:j.title||curDay().article.title,
+        source:(j.source||"External API"),
+        url:j.url||j.link||"",
+        englishSummary:Array.isArray(j.englishSummary)?j.englishSummary:(j.summary?[j.summary]:curDay().article.englishSummary),
+        koreanSummary:j.koreanSummary||curDay().article.koreanSummary
+      };
+    } else if(s.rss){
+      const r=await fetch(s.rss); if(!r.ok) throw new Error("RSS HTTP "+r.status);
+      const xml=new DOMParser().parseFromString(await r.text(),"text/xml");
+      const item=xml.querySelector("item, entry");
+      if(item){
+        const g=t=>{const e=item.querySelector(t);return e?e.textContent.trim():"";};
+        const link=g("link")|| (item.querySelector("link")?item.querySelector("link").getAttribute("href"):"");
+        state.externalArticle={ title:g("title")||curDay().article.title, source:"RSS Feed", url:link, englishSummary:[(g("description")||g("summary")||"").replace(/<[^>]+>/g,"").slice(0,400)] };
+      }
+    }
+    if(msg)msg.textContent="✅ 외부 기사 헤드라인을 불러왔습니다.";
+    if(!silent) toast("외부 기사를 불러왔습니다.");
+    renderAll();
+  }catch(err){
+    state.externalArticle=null;
+    if(msg)msg.textContent="⚠️ 외부 데이터 연결 실패 ("+err.message+"). CORS 차단일 수 있습니다. 기본 샘플 콘텐츠로 계속 학습합니다.";
+    if(!silent) toast("연결 실패 — 기본 콘텐츠로 전환합니다.");
+  }
+}
+
+/* ===================== Settings & Appearance ===================== */
+function applyAppearance(){
+  document.documentElement.setAttribute("data-theme", state.settings.dark?"dark":"light");
+  $("#btnTheme").textContent=state.settings.dark?"☀️":"🌙";
+  document.documentElement.style.setProperty("--fs",(state.settings.fontSize||16)+"px");
+}
+function applyKoVisibility(){ $$(".ko-text").forEach(e=>{ e.style.display=state.settings.hideKo?"none":""; }); }
+function openSettings(){
+  const s=state.settings;
+  $("#setRss").value=s.rss||""; $("#setArticleApi").value=s.articleApi||"";
+  $("#setAiEndpoint").value=s.aiEndpoint||""; $("#setAiModel").value=s.aiModel||"";
+  $("#setAiKey").value=s.aiKey||""; $("#setUpdateTime").value=s.updateTime||"06:00";
+  $("#setDark").checked=!!s.dark; $("#setHideKo").checked=!!s.hideKo;
+  $$(".seg [data-fs]").forEach(b=>b.classList.toggle("on",+b.dataset.fs===(s.fontSize||16)));
+  $("#settingsOverlay").classList.add("show");
+}
+function saveSettings(){
+  const s=state.settings;
+  s.rss=$("#setRss").value.trim(); s.articleApi=$("#setArticleApi").value.trim();
+  s.aiEndpoint=$("#setAiEndpoint").value.trim(); s.aiModel=$("#setAiModel").value.trim()||"gpt-4o-mini";
+  s.aiKey=$("#setAiKey").value.trim(); s.updateTime=$("#setUpdateTime").value;
+  s.dark=$("#setDark").checked; s.hideKo=$("#setHideKo").checked;
+  LS.set("settings",s); applyAppearance(); refreshTutorMode(); renderAll();
+  toast("설정을 저장했습니다."); $("#settingsOverlay").classList.remove("show");
+  if(s.articleApi||s.rss) reloadExternal(true);
+}
+
+/* ===================== Utilities ===================== */
+function copyText(t,msg){
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(()=>toast(msg||"복사했습니다.")).catch(()=>fallbackCopy(t,msg)); }
+  else fallbackCopy(t,msg);
+}
+function fallbackCopy(t,msg){ const ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");toast(msg||"복사했습니다.");}catch(e){toast("복사 실패");} ta.remove(); }
+let toastTimer;
+function toast(m){ const el=$("#toast"); el.textContent=m; el.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove("show"),2200); }
+function addFav(v){ if(!state.favorites.includes(v)){ state.favorites.push(v); LS.set("favorites",state.favorites); toast("⭐ 즐겨찾기에 저장했습니다."); renderAll(); } else toast("이미 저장된 표현입니다."); }
+function openTutor(){ $("#tutorPanel").classList.add("open"); }
+function closeTutor(){ $("#tutorPanel").classList.remove("open"); }
+
+/* ===================== Global event delegation ===================== */
+document.addEventListener("click",e=>{
+  const sp=e.target.closest("[data-speak]"); if(sp){ speakText(sp.dataset.speak); return; }
+  const fav=e.target.closest("[data-fav]"); if(fav){ addFav(fav.dataset.fav); return; }
+  const unf=e.target.closest("[data-unfav]"); if(unf){ state.favorites.splice(+unf.dataset.unfav,1); LS.set("favorites",state.favorites); renderAll(); return; }
+  const go=e.target.closest("[data-go]"); if(go){ const el=document.getElementById(go.dataset.go); if(el)el.scrollIntoView({behavior:"smooth"}); return; }
+  const sa=e.target.closest("[data-speakall]"); if(sa){ const d=curDay(); const arr=sa.dataset.speakall==="summary"?(d.article.englishSummary||[]):(d.dialogue.lines||[]).map(l=>l.en); speakQueue(arr,false); return; }
+  const ra=e.target.closest("[data-repeatall]"); if(ra){ const d=curDay(); const arr=ra.dataset.repeatall==="summary"?(d.article.englishSummary||[]):(d.dialogue.lines||[]).map(l=>l.en); speakQueue(arr,true); return; }
+  const r1=e.target.closest("[data-repeat1]"); if(r1){ speakQueue([r1.dataset.repeat1,r1.dataset.repeat1],false); return; }
+  if(e.target.id==="btnCopyExpr"){ copyText((curDay().article.keyExpressions||[]).join("\n"),"핵심 표현을 복사했습니다."); }
+});
+
+/* Top bar & controls */
+$("#btnTheme").onclick=()=>{ state.settings.dark=!state.settings.dark; LS.set("settings",state.settings); applyAppearance(); };
+$("#btnSettings").onclick=openSettings;
+$("#btnSettingsClose").onclick=()=>$("#settingsOverlay").classList.remove("show");
+$("#settingsOverlay").onclick=e=>{ if(e.target.id==="settingsOverlay") $("#settingsOverlay").classList.remove("show"); };
+$("#btnSaveSettings").onclick=saveSettings;
+$("#btnReloadContent").onclick=()=>reloadExternal(false);
+$("#btnResetAll").onclick=()=>{
+  if(confirm("모든 설정·학습 기록·즐겨찾기를 초기화할까요? (이 브라우저에서만 적용)")){
+    Object.keys(localStorage).filter(k=>k.startsWith("geet_")).forEach(k=>localStorage.removeItem(k));
+    location.reload();
+  }
+};
+$$(".seg [data-fs]").forEach(b=>b.onclick=()=>{ $$(".seg [data-fs]").forEach(x=>x.classList.remove("on")); b.classList.add("on"); state.settings.fontSize=+b.dataset.fs; document.documentElement.style.setProperty("--fs",b.dataset.fs+"px"); });
+
+$("#btnPrevDay").onclick=()=>{ state.dayOffset--; stopSpeak(); renderAll(); };
+$("#btnNextDay").onclick=()=>{ state.dayOffset++; stopSpeak(); renderAll(); };
+$("#btnToday").onclick=()=>{ state.dayOffset=0; stopSpeak(); renderAll(); };
+
+/* Tutor */
+$("#btnSend").onclick=sendChat;
+$("#chatInput").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); sendChat(); } });
+$("#btnClearChat").onclick=()=>{ if(confirm("대화를 초기화할까요?")) greet(); };
+$("#btnLang").onclick=()=>{ state.lang=state.lang==="ko"?"en":"ko"; LS.set("lang",state.lang); $("#btnLang").textContent=state.lang==="ko"?"🇰🇷":"🇺🇸"; toast(state.lang==="ko"?"한국어 설명 모드":"English explanation mode"); };
+$("#btnTutorDesktop").onclick=openTutor;
+$("#btnTutorClose").onclick=closeTutor;
+
+/* Mobile nav */
+$("#mobnav").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b)return;
+  $$("#mobnav button").forEach(x=>x.classList.remove("on")); b.classList.add("on");
+  if(b.dataset.tutor){ openTutor(); return; }
+  const el=document.getElementById(b.dataset.target); if(el) el.scrollIntoView({behavior:"smooth",block:"start"});
+});
+
+/* Speech voices ready */
+if(speech.synth){ speech.synth.onvoiceschanged=loadVoices; }
+
+/* ===================== Init ===================== */
+function init(){
+  applyAppearance();
+  $("#btnLang").textContent=state.lang==="ko"?"🇰🇷":"🇺🇸";
+  refreshTutorMode();
+  renderAll();
+  greet();
+  if(state.settings.articleApi||state.settings.rss) reloadExternal(true);
+}
+init();
+
 </script>
-</body></html>
+</body>
+</html>
